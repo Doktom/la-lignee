@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Lignée</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Marcellus+SC&display=swap">
+<style>
+/* Fresque pompéienne : enduit de chaux, bleu égyptien, rouge pompéien, ocre. Carte de la cité à gauche, registre de gestion à droite. */
+:root{
+  --bg:#e4e0d6; --surface:#f1eee7; --surface-2:#d8d2c4; --ink:#1e1c19; --muted:#5f594f; --line:#c2b9a8;
+  --blue:#1f4f8f; --blue-ink:#f4f1ea; --red:#992b22; --ochre:#9a6c0c; --green:#3f6224;
+  --sea:#2d6c86; --sea-2:#5a93aa; --land:#d3c9b4; --land-2:#c5b89e; --road:#ebe5d8; --roof:#a8432f; --wall:#f3efe6;
+  --veil:rgba(20,18,15,.55);
+  --f-display:"Marcellus SC","Trajan Pro",Georgia,serif;
+  --f-body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14161b; --surface:#1d2027; --surface-2:#2b303a; --ink:#ece6da; --muted:#a39c8f; --line:#3a404b;
+  --blue:#88aee6; --blue-ink:#10141b; --red:#df7561; --ochre:#e2b24e; --green:#9dc46d;
+  --sea:#163a4c; --sea-2:#2d5b70; --land:#2a2b2f; --land-2:#35363b; --road:#45433e; --roof:#b4573f; --wall:#c9c1b2;
+  --veil:rgba(0,0,0,.65); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14161b; --surface:#1d2027; --surface-2:#2b303a; --ink:#ece6da; --muted:#a39c8f; --line:#3a404b;
+  --blue:#88aee6; --blue-ink:#10141b; --red:#df7561; --ochre:#e2b24e; --green:#9dc46d;
+  --sea:#163a4c; --sea-2:#2d5b70; --land:#2a2b2f; --land-2:#35363b; --road:#45433e; --roof:#b4573f; --wall:#c9c1b2;
+  --veil:rgba(0,0,0,.65); color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+button{font:inherit;color:inherit}
+.app{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+
+/* barre */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding-block:12px 0}
+.bar-in{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.brand{font-family:var(--f-display);font-size:1.45rem;letter-spacing:.05em;line-height:1}
+.brand small{display:block;font-family:var(--f-body);font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.clock{display:flex;align-items:center;gap:10px}
+.date{font-family:var(--f-display);font-size:1.02rem;letter-spacing:.04em;font-variant-numeric:tabular-nums;min-width:9.5em}
+.speeds{display:flex;border:1px solid var(--ink);border-radius:3px;overflow:hidden}
+.speeds button{border:0;background:var(--surface);padding:6px 10px;font-weight:800;font-size:.85rem;cursor:pointer;font-variant-numeric:tabular-nums;border-left:1px solid var(--line)}
+.speeds button:first-child{border-left:0}
+.speeds button.on{background:var(--ink);color:var(--surface)}
+.speeds button:disabled{opacity:.4;cursor:not-allowed}
+.speeds button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.res{display:flex;gap:6px 20px;margin-left:auto;flex-wrap:wrap}
+.r{display:flex;flex-direction:column;line-height:1.05}
+.r b{font-size:1.18rem;font-variant-numeric:tabular-nums}
+.r span{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.r em{font-style:normal;font-size:.75rem;font-variant-numeric:tabular-nums}
+.meander{display:block;width:100%;height:12px;color:var(--red);margin-top:10px}
+
+/* disposition */
+.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:16px;align-items:start}
+.stage{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mapwrap{border:5px solid var(--red);padding:3px;background:var(--bg)}
+.mapwrap svg{display:block;width:100%;height:auto;outline:1px solid var(--ink)}
+.land{fill:var(--land)}.land2{fill:var(--land-2)}.sea{fill:var(--sea)}
+.wave{stroke:var(--sea-2);fill:none;stroke-width:1.5;stroke-linecap:round}
+.road{stroke:var(--road);stroke-width:10;fill:none;stroke-linecap:round}
+.road2{stroke:var(--land-2);stroke-width:1;fill:none;stroke-dasharray:3 5}
+.wallc{fill:var(--wall);stroke:var(--ink);stroke-width:1.4}
+.inkf{fill:var(--ink)} .inks{stroke:var(--ink);fill:none;stroke-width:1.4}
+.roof{fill:var(--roof);stroke:var(--ink);stroke-width:1.2}
+.blueS{fill:var(--blue);stroke:var(--ink);stroke-width:1.2} .ochre{fill:var(--ochre)}
+.cypress{fill:var(--green);opacity:.85}
+.plaque rect{fill:var(--surface);stroke:var(--ink);stroke-width:1.2}
+.plaque text{font-family:var(--f-display);font-size:14px;fill:var(--ink);text-anchor:middle;letter-spacing:.04em}
+.loc{cursor:pointer;outline:none}
+.loc:hover .plaque rect{fill:var(--surface-2)}
+.loc.sel .plaque rect{fill:var(--blue);stroke:var(--blue)}
+.loc.sel .plaque text{fill:var(--blue-ink)}
+.loc:focus-visible .plaque rect{stroke:var(--blue);stroke-width:3}
+.badge circle{fill:var(--ochre);stroke:var(--surface);stroke-width:2}
+.badge text{fill:var(--surface);font:800 11px var(--f-body);text-anchor:middle}
+.token{transition:transform .9s cubic-bezier(.5,0,.2,1)}
+.token circle.c{fill:var(--blue);stroke:var(--surface);stroke-width:3}
+.token circle.halo{fill:none;stroke:var(--blue);stroke-width:2;opacity:.5;animation:halo 2.2s ease-out infinite;transform-origin:0 0}
+.token text{fill:var(--blue-ink);font:800 13px var(--f-body);text-anchor:middle}
+.ship{animation:drift 7s ease-in-out infinite alternate}
+.ship2{animation:drift 11s ease-in-out infinite alternate-reverse}
+.sail{fill:var(--wall);stroke:var(--ink);stroke-width:1}
+.hull{fill:var(--ink)}
+.smoke{fill:var(--land-2);animation:smoke 3s ease-out infinite;opacity:0}
+.maptitle{font-family:var(--f-display);font-size:13px;letter-spacing:.3em;fill:var(--muted)}
+@keyframes drift{to{transform:translate(16px,-5px)}}
+@keyframes halo{from{transform:scale(1);opacity:.6}to{transform:scale(2.1);opacity:0}}
+@keyframes smoke{0%{opacity:.8;transform:translate(0,0)}100%{opacity:0;transform:translate(4px,-16px)}}
+@media (prefers-reduced-motion:reduce){.ship,.ship2,.smoke,.token circle.halo{animation:none}.token{transition:none}}
+
+/* fiche du chef */
+.who{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);padding:12px 14px}
+.medal{width:50px;height:50px;border-radius:50%;background:var(--blue);color:var(--blue-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:1.4rem;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ochre)}
+.who h2{margin:0;font-family:var(--f-display);font-size:1.15rem;letter-spacing:.03em;line-height:1.1}
+.who .sub{font-size:.88rem;color:var(--muted)}
+.hp{height:6px;background:var(--surface-2);border-radius:3px;overflow:hidden;margin-top:5px;max-width:220px}
+.hp i{display:block;height:100%;background:var(--green)}
+.hp.low i{background:var(--red)}
+.ticker{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ticker li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;font-size:.9rem;padding:5px 2px;border-top:1px solid var(--line)}
+
+/* panneau */
+.panel{background:var(--surface);border:1px solid var(--line);min-width:0;position:sticky;top:calc(env(safe-area-inset-top,0px) + 96px)}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{flex:1;border:0;background:none;padding:11px 10px 9px;font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
+.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+.pbody{padding:6px 16px 18px;max-height:calc(100vh - 160px);overflow:auto}
+.phead{padding-block:12px 4px}
+.phead h2{margin:0;font-family:var(--f-display);font-size:1.5rem;letter-spacing:.03em;line-height:1.1}
+.phead p{margin:3px 0 0;color:var(--muted);font-size:.92rem}
+.sec{display:flex;flex-direction:column;gap:10px;padding-block:14px 6px;border-top:1px dashed var(--line);margin-top:10px}
+.sec h3{font-family:var(--f-display);font-size:.98rem;letter-spacing:.07em;margin:0;color:var(--red);font-weight:400}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.row-h{font-weight:800}
+.row-d{font-size:.88rem;color:var(--muted)}
+.row-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{font-weight:800;font-size:.86rem;padding:6px 11px;border:1px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:3px;cursor:pointer;white-space:nowrap;line-height:1.2}
+.btn:hover:not(:disabled){background:var(--ink);color:var(--surface)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
+.btn.pri:hover:not(:disabled){background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.btn.sm{padding:3px 8px;font-size:.8rem}
+.btn.ghost{border-color:var(--line)}
+.btn.on{background:var(--ink);color:var(--surface)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn:focus-visible,.choice:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.reqs{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px}
+.req{font-size:.78rem;font-weight:700}
+.req.no{color:var(--red)} .req.ok{color:var(--green)}
+.muted{color:var(--muted)} .good{color:var(--green)} .bad{color:var(--red)} .gold{color:var(--ochre)}
+.num{font-variant-numeric:tabular-nums}
+.note{font-size:.86rem;color:var(--muted);margin:0}
+.tablewrap{overflow-x:auto}
+.mkt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}
+.mkt th{font-size:.66rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);text-align:left;font-weight:800;padding:0 4px 4px}
+.mkt td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:middle}
+.mkt td.acts{white-space:nowrap;text-align:right}
+.mkt td.acts .btn{margin-left:3px}
+.mkt .u{display:block;font-size:.75rem;color:var(--muted)}
+.spark{width:54px;height:18px;display:block;color:var(--muted)}
+.chip{display:inline-block;font-size:.76rem;font-weight:700;padding:1px 8px;border:1px solid var(--line);border-radius:999px;margin:2px 4px 0 0;background:var(--bg)}
+.chip.t{border-color:var(--ochre)}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.slot{display:inline-flex;align-items:center;gap:6px;font-size:.84rem;border:1px solid var(--line);background:var(--bg);padding:3px 4px 3px 9px;border-radius:3px}
+.slot.empty{border-style:dashed;color:var(--muted);padding-right:9px}
+.slot button{border:0;background:none;cursor:pointer;font-weight:800;padding:0 4px;color:var(--muted)}
+.slot button:hover{color:var(--red)}
+.slotadd{border:1px dashed var(--ink);background:none;padding:3px 9px;border-radius:3px;cursor:pointer;font-size:.84rem;font-weight:800}
+.slotadd:hover{background:var(--ink);color:var(--surface)}
+.card{border:1px solid var(--line);background:var(--bg);padding:11px 12px;display:grid;gap:7px}
+.card.head{border-color:var(--blue)}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card .nm{font-weight:800;font-size:1.02rem}
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:.78rem}
+.lvl{display:flex;gap:2px;margin-top:2px}
+.lvl i{flex:1;height:5px;background:var(--surface-2)}
+.lvl i.f{background:var(--ochre)}
+.ms{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.ms li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.ms .k{font-weight:800;color:var(--muted)}
+.ms li.done .k{color:var(--green)}
+.ms li.done .t{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.ms li.next .t{font-weight:800}
+.ms .h{font-size:.86rem;color:var(--muted)}
+.ms li.pal{display:block;font-family:var(--f-display);color:var(--red);letter-spacing:.07em;font-size:.9rem;padding-top:6px;border:0}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px;font-size:.88rem;padding:5px 0;border-top:1px solid var(--line)}
+.d{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.78rem;white-space:nowrap;padding-top:2px}
+.meter{display:flex;align-items:center;gap:8px;font-size:.82rem}
+.meter .bar2{flex:1;height:8px;background:var(--surface-2);position:relative;border-radius:2px;overflow:hidden}
+.meter .bar2 i{position:absolute;inset:0 auto 0 0;background:var(--blue)}
+.meter .bar2 i.rv{background:var(--red)}
+.toggle{display:flex;gap:4px;align-items:center}
+
+/* modale */
+.ov{position:fixed;inset:0;background:var(--veil);display:grid;place-items:center;z-index:50;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.dlg{background:var(--surface);color:var(--ink);max-width:540px;width:100%;border:5px solid var(--red);outline:1px solid var(--ink);outline-offset:-9px;padding:24px 24px 20px;max-height:100%;overflow:auto}
+.dlg.wide{max-width:640px}
+.kick{font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.dlg h2{font-family:var(--f-display);font-size:1.7rem;font-weight:400;margin:.15em 0 .35em;text-wrap:balance;line-height:1.08;letter-spacing:.02em}
+.dlg p{margin:.45em 0}
+.dlg .hero{font-size:3rem;letter-spacing:.06em}
+.choices{display:grid;gap:8px;margin-top:16px}
+.choice{text-align:left;display:block;width:100%;padding:10px 13px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:3px}
+.choice b{display:block;font-size:.98rem}
+.choice small{display:block;color:var(--muted);font-size:.84rem;margin-top:1px}
+.choice:hover:not(:disabled){background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+.choice:hover:not(:disabled) small{color:inherit}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+.choice.pri{background:var(--blue);color:var(--blue-ink);border-color:var(--blue)}
+.choice.pri small{color:inherit;opacity:.85}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.form .full{grid-column:1/-1}
+.field{display:grid;gap:4px;font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select{font:inherit;font-size:1rem;text-transform:none;letter-spacing:0;font-weight:500;padding:8px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:3px;min-width:0;width:100%}
+.shop{display:grid;gap:8px;margin-top:12px}
+.shop .row{border-top:1px solid var(--line);padding-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.stats div{border:1px solid var(--line);padding:8px 10px;background:var(--bg)}
+.stats b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
+.stats span{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .panel{position:static}
+  .pbody{max-height:none}
+}
+@media (max-width:560px){
+  .res{margin-left:0;width:100%;justify-content:space-between}
+  .brand{font-size:1.25rem}
+  .brand small,.r.pal{display:none}
+  .bar{padding-block:8px 0}
+  .who{grid-template-columns:auto minmax(0,1fr)}
+  .who .btn{grid-column:1/-1}
+  .form{grid-template-columns:minmax(0,1fr)}
+  .dlg{padding:20px 18px 16px}
+  .dlg h2{font-size:1.45rem}
+  .stats b{font-size:1.1rem}
+}
+</style>
+
+</head>
+<body>
+
+<div class="app">
+  <header class="bar">
+    <div class="bar-in">
+      <div class="brand">La Lignée<small id="dynline">Maison —</small></div>
+      <div class="clock">
+        <div class="date" id="date">—</div>
+        <div class="speeds" role="group" aria-label="Vitesse du temps">
+          <button id="sp0" data-a="speed" data-v="0" title="Pause (espace)">❚❚</button>
+          <button id="sp1" data-a="speed" data-v="1" title="1 jour par seconde">×1</button>
+          <button id="sp7" data-a="speed" data-v="7" title="1 semaine par seconde">×7</button>
+          <button id="sp30" data-a="speed" data-v="30" title="1 mois par seconde">×30</button>
+        </div>
+      </div>
+      <div class="res">
+        <div class="r"><b id="rMoney" class="gold">0</b><span>Deniers <em id="rFlow"></em></span></div>
+        <div class="r"><b id="rRep">0</b><span>Réputation</span></div>
+        <div class="r"><b id="rStock">0</b><span>Stock</span></div>
+        <div class="r pal"><b id="rPal">I</b><span>Palier</span></div>
+      </div>
+    </div>
+    <svg class="meander" aria-hidden="true" preserveAspectRatio="none"><defs><pattern id="mk" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 11 H24 M3 11 V1 H15 V8 H8 V4 H12" fill="none" stroke="currentColor" stroke-width="1.6"/></pattern></defs><rect width="100%" height="12" fill="url(#mk)"/></svg>
+  </header>
+
+  <main class="layout">
+    <section class="stage">
+      <div class="mapwrap">
+        <svg id="map" viewBox="0 0 640 400" role="group" aria-label="Carte de Thalyra">
+          <rect class="land" width="640" height="400"/>
+          <ellipse class="land2" cx="520" cy="80" rx="140" ry="70"/>
+          <ellipse class="land2" cx="330" cy="70" rx="90" ry="30" opacity=".6"/>
+          <path class="sea" d="M0 250 C60 248 110 268 160 300 C210 332 250 360 300 400 L0 400 Z"/>
+          <path class="wave" d="M20 300 q10 -6 20 0 t20 0 M70 335 q10 -6 20 0 t20 0 M30 370 q10 -6 20 0 t20 0 M120 380 q10 -6 20 0 t20 0 M190 385 q8 -5 16 0 t16 0"/>
+          <text class="maptitle" x="40" y="388">MARE NOSTRUM</text>
+          <path class="road" d="M120 135 L320 125 L520 100 M320 125 L330 245 L520 265 M330 245 L160 315 M120 135 L160 315"/>
+          <path class="road2" d="M120 135 L320 125 L520 100 M320 125 L330 245 L520 265 M330 245 L160 315 M120 135 L160 315"/>
+          <g class="cypress"><path d="M30 80 q6 -26 12 0 z"/><path d="M48 92 q6 -28 12 0 z"/><path d="M600 200 q6 -26 12 0 z"/><path d="M420 330 q6 -26 12 0 z"/><path d="M440 340 q6 -28 12 0 z"/><path d="M230 190 q5 -22 10 0 z"/><path d="M590 330 q6 -26 12 0 z"/></g>
+
+          <g class="ship"><path class="hull" d="M60 282 h40 l-6 8 h-28 z"/><path class="sail" d="M80 281 V258 l14 20 z"/></g>
+          <g class="ship2" id="expShip" opacity="0"><path class="hull" d="M150 368 h34 l-5 7 h-24 z"/><path class="sail" d="M166 367 V346 l12 18 z"/><path class="sail" d="M164 367 V350 l-10 15 z"/></g>
+
+          <!-- Maison -->
+          <g class="loc" id="L_maison" data-a="loc" data-v="maison" tabindex="0" role="button" aria-label="Maison">
+            <g transform="translate(120 112)">
+              <rect class="wallc" x="-26" y="-14" width="52" height="28"/>
+              <path class="roof" d="M-32 -14 L0 -36 L32 -14 Z"/>
+              <rect class="inkf" x="-6" y="0" width="12" height="14"/>
+              <rect class="inkf" x="-19" y="-6" width="7" height="7"/><rect class="inkf" x="12" y="-6" width="7" height="7"/>
+            </g>
+            <g class="plaque" transform="translate(120 148)"><rect x="-38" y="-11" width="76" height="22"/><text y="5">Maison</text></g>
+          </g>
+          <!-- Forum -->
+          <g class="loc" id="L_forum" data-a="loc" data-v="forum" tabindex="0" role="button" aria-label="Forum">
+            <g transform="translate(320 98)">
+              <rect class="wallc" x="-40" y="-18" width="80" height="34"/>
+              <path class="inks" d="M-30 16 V0 a6 6 0 0 1 12 0 V16 M-6 16 V0 a6 6 0 0 1 12 0 V16 M18 16 V0 a6 6 0 0 1 12 0 V16"/>
+              <rect class="roof" x="-44" y="-24" width="88" height="7"/>
+            </g>
+            <g class="plaque" transform="translate(320 138)"><rect x="-38" y="-11" width="76" height="22"/><text y="5">Forum</text></g>
+          </g>
+          <!-- Temple -->
+          <g class="loc" id="L_temple" data-a="loc" data-v="temple" tabindex="0" role="button" aria-label="Temple">
+            <g transform="translate(520 72)">
+              <path class="roof" d="M-40 -14 L0 -34 L40 -14 Z"/>
+              <rect class="wallc" x="-40" y="-14" width="80" height="5"/>
+              <g class="inkf"><rect x="-34" y="-8" width="5" height="26"/><rect x="-18" y="-8" width="5" height="26"/><rect x="-2.5" y="-8" width="5" height="26"/><rect x="13" y="-8" width="5" height="26"/><rect x="29" y="-8" width="5" height="26"/></g>
+              <rect class="wallc" x="-44" y="18" width="88" height="6"/>
+            </g>
+            <g class="plaque" transform="translate(520 115)"><rect x="-38" y="-11" width="76" height="22"/><text y="5">Temple</text></g>
+          </g>
+          <!-- Marché -->
+          <g class="loc" id="L_marche" data-a="loc" data-v="marche" tabindex="0" role="button" aria-label="Marché">
+            <g transform="translate(330 232)">
+              <g><rect class="wallc" x="-46" y="-4" width="24" height="16"/><path class="roof" d="M-50 -4 h32 l-4 -10 h-24 z"/></g>
+              <g><rect class="wallc" x="-12" y="-8" width="24" height="20"/><path d="M-16 -8 h32 l-4 -11 h-24 z" class="blueS"/></g>
+              <g><rect class="wallc" x="22" y="-4" width="24" height="16"/><path class="roof" d="M18 -4 h32 l-4 -10 h-24 z"/></g>
+              <circle class="ochre" cx="-34" cy="4" r="3"/><circle class="ochre" cx="0" cy="2" r="3"/><circle class="ochre" cx="34" cy="4" r="3"/>
+            </g>
+            <g class="plaque" transform="translate(330 266)"><rect x="-38" y="-11" width="76" height="22"/><text y="5">Marché</text></g>
+          </g>
+          <!-- Ateliers -->
+          <g class="loc" id="L_ateliers" data-a="loc" data-v="ateliers" tabindex="0" role="button" aria-label="Ateliers">
+            <g transform="translate(520 252)">
+              <path class="wallc" d="M-38 14 v-14 a12 12 0 0 1 24 0 v14 z"/>
+              <path class="wallc" d="M-6 14 v-20 a16 16 0 0 1 32 0 v20 z"/>
+              <rect class="inkf" x="4" y="4" width="12" height="10"/>
+              <rect class="wallc" x="28" y="-24" width="8" height="38"/>
+              <circle class="smoke" cx="32" cy="-28" r="5"/><circle class="smoke" cx="32" cy="-28" r="4" style="animation-delay:1.5s"/>
+            </g>
+            <g class="plaque" transform="translate(520 287)"><rect x="-38" y="-11" width="76" height="22"/><text y="5">Ateliers</text></g>
+          </g>
+          <!-- Port -->
+          <g class="loc" id="L_port" data-a="loc" data-v="port" tabindex="0" role="button" aria-label="Port">
+            <g transform="translate(170 300)">
+              <rect class="wallc" x="-30" y="-6" width="60" height="10"/>
+              <rect class="wallc" x="-54" y="-2" width="26" height="6"/>
+              <path class="inks" d="M-20 -6 v-14 h16 v14"/>
+              <path class="hull" d="M-50 12 h30 l-5 7 h-20 z"/><path class="sail" d="M-36 11 V-8 l11 17 z"/>
+              <g class="ochre"><rect x="2" y="-14" width="7" height="8"/><rect x="11" y="-14" width="7" height="8"/><rect x="6" y="-21" width="7" height="7"/></g>
+            </g>
+            <g class="plaque" transform="translate(186 336)"><rect x="-38" y="-11" width="76" height="22"/><text y="5">Port</text></g>
+          </g>
+
+          <g id="badges"></g>
+          <g class="token" id="token" transform="translate(120 70)">
+            <circle class="halo" r="14"/>
+            <circle class="c" r="14"/>
+            <text id="tokTxt" y="5">K</text>
+          </g>
+        </svg>
+      </div>
+      <div class="who" id="who"></div>
+      <ul class="ticker" id="ticker" aria-live="polite"></ul>
+    </section>
+
+    <aside class="panel">
+      <nav class="tabs" role="tablist">
+        <button data-a="tab" data-v="lieu" id="t_lieu">Lieu</button>
+        <button data-a="tab" data-v="famille" id="t_famille">Famille</button>
+        <button data-a="tab" data-v="ambitions" id="t_ambitions">Ambitions</button>
+        <button data-a="tab" data-v="chronique" id="t_chronique">Chronique</button>
+      </nav>
+      <div class="pbody" id="pbody"></div>
+    </aside>
+  </main>
+</div>
+
+<div class="ov" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+
+<script>
+(function(){
+'use strict';
+/* ================= Outils ================= */
+const DPY=360, DPM=30, ELECT_DOY=150;
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const NF0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const NF1=new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f0=n=>NF0.format(Math.trunc(n));
+const f1=n=>NF1.format(n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+const MOIS=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+
+/* ================= Données ================= */
+const GOODS={
+  ble:{n:'Blé',u:'modius',base:4},
+  poterie:{n:'Poteries',u:'lot',base:10},
+  etoffe:{n:'Étoffes',u:'pièce',base:16},
+  huile:{n:'Huile',u:'amphore',base:22},
+  vin:{n:'Vin',u:'amphore',base:30},
+};
+const GK=Object.keys(GOODS);
+const DE={ble:'du blé',poterie:'des poteries',etoffe:'des étoffes',huile:'de l’huile',vin:'du vin'};
+const SK={negoce:'Négoce',artisanat:'Artisanat',eloquence:'Éloquence'};
+const SKK=Object.keys(SK);
+const TRAITS={
+  robuste:{n:'Robuste',d:'Tombe rarement malade et s’use moins.'},
+  fragile:{n:'Fragile',d:'Tombe malade plus souvent.'},
+  malin:{n:'Malin',d:'Apprend le Négoce 50 % plus vite.',sk:'negoce'},
+  habile:{n:'Habile',d:'Apprend l’Artisanat 50 % plus vite.',sk:'artisanat'},
+  orateur:{n:'Beau parleur',d:'Apprend l’Éloquence 50 % plus vite.',sk:'eloquence'},
+  pieux:{n:'Pieux',d:'Les offrandes rapportent 50 % de réputation en plus.'},
+  chanceux:{n:'Chanceux',d:'Les dés lui sourient un peu plus.'},
+  paresseux:{n:'Paresseux',d:'Apprend 30 % moins vite.'},
+};
+const NAMES={m:['Kallias','Marcus','Théron','Lucius','Démétrios','Gaius','Nikias','Aulus','Philon','Quintus','Hermon','Titus','Sextus','Lysandre','Décimus','Ariston','Cnaeus','Myron','Glaukos','Servius'],
+  f:['Aelia','Thalia','Livia','Myrtô','Julia','Phèdre','Cornélia','Xanthé','Octavia','Daphné','Claudia','Ioné','Lyra','Tullia','Antigone','Sabina','Nérée','Flavia','Chloé','Pompéia']};
+const DYN=['Ferox','Vespillo','Calvo','Mergus','Aquila','Lento','Bibulus','Corvo','Turdus','Sabellus','Murena','Pica'];
+const PLACES={
+  maison:{n:'Maison',d:'Ton toit, ta famille, ton intendance.'},
+  marche:{n:'Marché',d:'Les cours bougent chaque jour. Achète bas, vends haut.'},
+  ateliers:{n:'Ateliers',d:'Le quartier des potiers, des tisserands et des pressoirs.'},
+  port:{n:'Port',d:'Dockers, navires et marchandises de tout l’Orient.'},
+  temple:{n:'Temple',d:'Les dieux, les mariages et les médecins.'},
+  forum:{n:'Forum',d:'La politique, la citoyenneté, les élections.'},
+};
+const PLACE_XY={maison:[120,112],forum:[320,98],temple:[520,72],marche:[330,232],ateliers:[520,252],port:[170,300]};
+const OCC={
+  porter:{n:'Porter des amphores',place:'port',min:8,pay:p=>age(p)<12?1.5:2.3,hp:-0.045,xp:{},d:'Le meilleur salaire pour un enfant. Use la santé.'},
+  commis:{n:'Commis au marché',place:'marche',min:9,pay:p=>1+0.25*p.sk.negoce,xp:{negoce:1},d:'Apprend le Négoce.'},
+  chaparder:{n:'Chaparder',place:'marche',min:6,pay:p=>rnd(0,6.5),xp:{negoce:0.3},risk:0.025,d:'Rapporte gros. Amende, prison ou fessée publique si on t’attrape.'},
+  apprenti:{n:'Apprenti potier',place:'ateliers',min:8,pay:p=>0.7+0.3*p.sk.artisanat,xp:{artisanat:1},d:'Apprend l’Artisanat.'},
+  temple:{n:'Servir au temple',place:'temple',min:8,pay:p=>0.4,rep:0.03,hp:0.05,xp:{eloquence:0.3},d:'Mal payé, bien vu.'},
+  mendier:{n:'Mendier',place:'forum',min:0,pay:p=>rnd(0.3,1.7)+0.1*p.sk.eloquence,rep:-0.03,xp:{eloquence:0.4},d:'Quelques piécettes, un peu de honte.'},
+  harangue:{n:'Écouter les orateurs',place:'forum',min:10,pay:p=>0.2,rep:0.01,xp:{eloquence:1},d:'Apprend l’Éloquence. Ne nourrit pas.'},
+  scribe:{n:'Écrivain public',place:'forum',min:14,req:p=>p.sk.eloquence>=3,reqT:'Éloquence 3',pay:p=>1.6+0.45*p.sk.eloquence,rep:0.01,xp:{eloquence:0.5},d:'Bien payé si tu sais tourner une phrase.'},
+  repos:{n:'Se reposer',place:'maison',min:0,pay:p=>0,hp:0.45,d:'Récupère de la santé.'},
+};
+const BLD={
+  etal:{n:'Étal',place:'marche',slots:1,max:4,cost:n=>Math.round(40*Math.pow(1.7,n))},
+  atelier:{n:'Atelier',place:'ateliers',slots:3,max:6},
+  entrepot:{n:'Entrepôt',place:'port',slots:0,max:3,cost:n=>Math.round(150*Math.pow(1.6,n))},
+};
+const RECIPES={
+  poterie:{n:'Atelier de poterie',cost:80,input:0,rm:1},
+  etoffe:{n:'Atelier de tissage',cost:180,input:1.5,rm:0.85},
+  huile:{n:'Pressoir à huile',cost:320,input:3,rm:0.75},
+  vin:{n:'Pressoir à vin',cost:520,input:4,rm:0.65},
+};
+const HOUSES=[
+  {n:'Taudis',d:'Une pièce, une paillasse, une porte qui ferme mal.',cost:0,cap:12,up:0,rep:0},
+  {n:'Maison',d:'Une vraie maison avec une cour et une réserve.',cost:150,cap:40,up:0.4,rep:4},
+  {n:'Domus',d:'Atrium, fresques, bains privés et clients le matin.',cost:1500,cap:80,up:1.6,rep:12,cit:true},
+];
+const DESTS=['Alexandrie','Carthage','Massalia','Rhodes','Gadès','Tyr','Byzance','Antioche','Cyrène','Syracuse'];
+const JACKPOT=[
+  'Tes marins reviennent d’une île où les chèvres mangent du safran. Personne ne les croit, mais le safran se vend.',
+  'Le navire a été pris dans une tempête, puis dans une autre, puis il a découvert la cannelle.',
+  'Ton capitaine a gagné une cargaison d’ivoire aux dés contre un roi numide.',
+  'Ils reviennent avec un éléphant. Il est vendu le jour même à un général pressé.',
+];
+const ORIGINS={
+  orphelin:{n:'Orphelin du port',age:8,money:2,rep:0,sk:{},traits:[],cit:false,d:'Le départ classique. Rien, sinon la faim.'},
+  o_pecheur:{n:'Enfant de pêcheur',age:10,money:12,rep:2,sk:{negoce:1},traits:[],cit:false,d:'10 ans, 12 deniers, un peu de Négoce.'},
+  o_affranchi:{n:'Jeune affranchi',age:14,money:5,rep:-5,sk:{artisanat:3},traits:['robuste'],cit:false,d:'14 ans, Artisanat 3, robuste. Mal vu au début.'},
+  o_senateur:{n:'Rejeton d’un sénateur ruiné',age:16,money:-60,rep:20,sk:{eloquence:3},traits:[],cit:true,d:'16 ans, citoyen, Éloquence 3, 20 de réputation et 60 deniers de dettes.'},
+};
+const UNLOCKS=[
+  {k:'o_pecheur',type:'Origine',n:'Enfant de pêcheur',cost:3,d:ORIGINS.o_pecheur.d},
+  {k:'o_affranchi',type:'Origine',n:'Jeune affranchi',cost:5,d:ORIGINS.o_affranchi.d},
+  {k:'o_senateur',type:'Origine',n:'Rejeton d’un sénateur ruiné',cost:8,d:ORIGINS.o_senateur.d},
+  {k:'oie',type:'Relique',n:'Plume de l’oie sacrée',cost:3,d:'+10 réputation au départ de chaque lignée.'},
+  {k:'chat',type:'Relique',n:'Le chat de l’oncle',cost:3,d:'Les rats épargnent tes réserves. Un peu de chance en mer.'},
+  {k:'amphore',type:'Relique',n:'L’amphore de l’aïeul',cost:4,d:'Toutes tes ventes rapportent 8 % de plus.'},
+  {k:'sandales',type:'Savoir',n:'Sandales de Mercure',cost:5,d:'Toute ta famille apprend 30 % plus vite.'},
+  {k:'compta',type:'Savoir',n:'Comptabilité à colonnes',cost:5,d:'Vitesse ×30 dès le départ. Intendant engagé à moitié prix.'},
+  {k:'tour',type:'Savoir',n:'Tour de potier à pédale',cost:5,d:'Les ateliers produisent 20 % de plus.'},
+  {k:'absurde',type:'Récits',n:'Chroniques absurdes',cost:2,d:'Six événements encore plus improbables rejoignent le jeu.'},
+];
+const MS=[
+  {k:'savings',p:1,n:'Amasser 40 deniers',h:'Porte des amphores au port, ou deviens commis au marché.',c:()=>S.money>=40},
+  {k:'etal',p:1,n:'Ouvrir un étal',h:'Au marché. Un étal revend ton stock bien plus cher que les grossistes.',c:()=>S.buildings.some(b=>b.t==='etal')},
+  {k:'atelier',p:2,n:'Posséder un atelier',h:'Aux ateliers. Il fabrique ce que ton étal revendra.',c:()=>S.buildings.some(b=>b.t==='atelier')},
+  {k:'staff',p:2,n:'Employer 3 personnes',h:'Embauche au port, puis affecte chacun à un poste.',c:()=>staff().length>=3},
+  {k:'house',p:2,n:'Quitter le taudis',h:'À la Maison : plus de stock, plus de prestige, et les beaux partis te regardent.',c:()=>S.house>=1},
+  {k:'married',p:3,n:'Se marier',h:'Au temple, dès 16 ans. Les meilleurs partis exigent de la réputation.',c:()=>!!SP()},
+  {k:'heir',p:3,n:'Avoir un héritier',h:'Les enfants viennent avec le temps. Sans héritier, la lignée meurt avec toi.',c:()=>heirs().length>0},
+  {k:'citizen',p:3,n:'Devenir citoyen',h:'Au forum, avec 20 de réputation et 250 deniers.',c:()=>S.citizen},
+  {k:'magistrat',p:3,n:'Être élu édile',h:'Au forum : citoyen, 30 ans, 50 de réputation. Vote chaque année le 1er du mois VI.',c:()=>!!S.magistratId},
+];
+const PALIERS=['','Survie','Commerce','Maison'];
+
+/* ================= Méta (roguelite) ================= */
+const META_KEY='lignee.meta.v1', SAVE_KEY='lignee.save.v1';
+function loadMeta(){try{const m=JSON.parse(localStorage.getItem(META_KEY));if(m&&m.unlocked)return m;}catch(e){}return {points:0,unlocked:{},runs:[]};}
+function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(META));}catch(e){}}
+let META=loadMeta();
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1&&!s.over)return s;}catch(e){}return null;}
+function save(){if(!S||S.demo||S.over)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
+
+/* ================= État ================= */
+let S=null;
+const age=p=>(S.day-p.born)/DPY;
+const G=(p,m,f)=>p&&p.g==='f'?f:m;
+const alive=()=>S.people.filter(p=>p.alive);
+const family=()=>S.people.filter(p=>p.alive&&p.kind==='family');
+const staff=()=>S.people.filter(p=>p.alive&&p.kind==='staff');
+const H=()=>S.people.find(p=>p.id===S.headId);
+const SP=()=>S.people.find(p=>p.id===S.spouseId&&p.alive);
+const byId=id=>S.people.find(p=>p.id===id);
+const bById=id=>S.buildings.find(b=>b.id===id);
+const workers=b=>S.people.filter(p=>p.alive&&p.job&&p.job.t==='bld'&&p.job.b===b.id);
+const intendant=()=>S.people.find(p=>p.alive&&p.job&&p.job.t==='int');
+const cap=()=>HOUSES[S.house].cap+100*S.buildings.filter(b=>b.t==='entrepot').length;
+const stockTotal=()=>GK.reduce((s,k)=>s+S.stock[k],0);
+const heirs=()=>family().filter(p=>p.id!==S.headId&&(p.role==='child'||p.role==='adopted'));
+const bName=b=>b.t==='atelier'?RECIPES[b.g].n:BLD[b.t].n;
+const countB=t=>S.buildings.filter(b=>b.t===t).length;
+const doy=d=>d%DPY;
+function dateStr(d,short){const y=Math.floor(d/DPY),r=d%DPY,m=Math.floor(r/DPM),dd=r%DPM+1;return short?`${dd} ${MOIS[m]} ${S.year0+y}`:`${dd} · ${MOIS[m]} · an ${S.year0+y}`;}
+
+function mkPerson(o){S.seq++;return Object.assign({id:S.seq,name:'?',g:'m',born:S.day-20*DPY,kind:'family',role:'child',alive:true,health:100,sk:{negoce:0,artisanat:0,eloquence:0},xp:{negoce:0,artisanat:0,eloquence:0},traits:[],job:null,wage:0,prison:0},o);}
+function rollTraits(parents){
+  const keys=Object.keys(TRAITS);const t=[];
+  if(parents&&parents.length&&Math.random()<0.35){const pt=parents.flatMap(p=>p.traits);if(pt.length)t.push(pick(pt));}
+  while(t.length<1)t.push(pick(keys));
+  if(Math.random()<0.35){const k=pick(keys);if(!t.includes(k))t.push(k);}
+  if(t.includes('robuste')&&t.includes('fragile'))t.splice(t.indexOf('fragile'),1);
+  return [...new Set(t)];
+}
+function makeState(cfg){
+  const o=ORIGINS[cfg.origin]||ORIGINS.orphelin;
+  S={v:1,seq:0,day:0,year0:412,speed:0,prevSpeed:7,money:o.money,rep:o.rep,citizen:o.cit,guild:false,house:0,
+    stock:Object.fromEntries(GK.map(k=>[k,0])),
+    prices:Object.fromEntries(GK.map(k=>[k,GOODS[k].base*rnd(0.9,1.1)])),
+    hist:Object.fromEntries(GK.map(k=>[k,[]])),
+    buildings:[],people:[],headId:0,spouseId:0,gen:1,dynasty:cfg.dynasty,origin:cfg.origin,
+    icfg:{sell:115,autoSell:true,dump:true,autoBuy:false,buy:70,reserve:100,autoHire:true},
+    expeditions:[],flags:{},shocks:[],cand:null,magistratId:0,
+    rival:{n:'Crassos le Gras',house:'Crassidès',power:40},
+    log:[],ms:{},nextEvent:45,seen:{},ancestors:[],
+    stats:{maxMoney:Math.max(0,o.money),maxRep:Math.max(0,o.rep)},cands:[],candsDay:-999,pool:[],poolDay:-999,
+    over:false,victory:false,victoryShown:false,perks:Object.assign({},META.unlocked),flow:0,healDay:-999,banquetDay:-999,palierShown:1,acc:{}};
+  if(S.perks.oie)S.rep+=10;
+  const h=mkPerson({name:cfg.name,g:cfg.g,born:-o.age*DPY,role:'head',traits:[...new Set([...o.traits,...rollTraits()])]});
+  for(const k in o.sk)h.sk[k]=o.sk[k];
+  h.job={t:'occ',k:o.age>=8?'porter':'mendier'};
+  S.people.push(h);S.headId=h.id;
+  for(let i=0;i<60;i++){tickPrices();if(i%3===0)for(const k of GK)S.hist[k].push(S.prices[k]);}
+  return S;
+}
+
+/* ================= Journal ================= */
+function log(t,c){S.log.unshift({d:S.day,t,c:c||''});if(S.log.length>160)S.log.pop();}
+function addRep(n){S.rep=clamp(S.rep+n,-50,100);}
+function luck(){const h=H();return (S.perks.chat?0.04:0)+(h&&h.traits.includes('chanceux')?0.1:0);}
+function chance(p){return Math.random()<p+luck();}
+function need(l){return Math.round(25*Math.pow(l+1,1.45));}
+function gainXP(p,k,a){
+  let m=1;if(S.perks.sandales)m*=1.3;
+  for(const t of p.traits){if(TRAITS[t].sk===k)m*=1.5;if(t==='paresseux')m*=0.7;}
+  if(p.kind==='family'&&age(p)<16)m*=1.2;
+  if(p.kind==='staff')m*=0.6;
+  p.xp[k]+=a*m;
+  while(p.sk[k]<10&&p.xp[k]>=need(p.sk[k])){p.xp[k]-=need(p.sk[k]);p.sk[k]++;
+    if(p.kind==='family')log(`${p.name} progresse en ${SK[k]} : niveau ${p.sk[k]}.`,'good');
+    else if(p.wage>0){p.wage=Math.round((p.wage+0.3)*10)/10;log(`${p.name} passe ${SK[k]} ${p.sk[k]} et obtient une augmentation (${f1(p.wage)} d/jour).`);}}
+}
+function hurt(p,n){p.health=clamp(p.health-n,0,100);}
+
+/* ================= Économie ================= */
+function tickPrices(){
+  for(const k of GK){const b=GOODS[k].base;let p=S.prices[k];p+=(b-p)*0.035+gauss()*0.022*b;S.prices[k]=clamp(p,b*0.35,b*3.5);}
+}
+const mult=()=>S.perks.amphore?1.08:1;
+function grossRate(){const i=intendant(),h=H();const n=Math.max(h?h.sk.negoce:0,i?i.sk.negoce:0);return (0.82+0.012*n+(S.guild?0.05:0))*mult();}
+const buyPrice=k=>S.prices[k]*1.06;
+function sellGood(k,q,rate){q=Math.min(q,Math.floor(S.stock[k]+1e-9));if(q<=0)return 0;let tot=0;for(let i=0;i<q;i++){tot+=S.prices[k]*rate;S.prices[k]*=0.994;}S.stock[k]-=q;S.money+=tot;return tot;}
+function buyGood(k,q){const room=Math.floor(cap()-stockTotal()+1e-9);q=Math.min(q,room);let n=0;for(let i=0;i<q;i++){const c=buyPrice(k);if(S.money<c)break;S.money-=c;n++;S.prices[k]*=1.008;}S.stock[k]+=n;return n;}
+function prodRate(p,g){
+  let r=(0.2+0.06*p.sk.artisanat)*(g?RECIPES[g].rm:1)*(S.perks.tour?1.2:1)*(S.flags.vapeur?1.25:1)*(S.flags.mais?1.1:1);
+  if(S.flags.greve>S.day)r*=0.5;
+  if(p.kind==='family'&&age(p)<14)r*=0.5;
+  return r;
+}
+function etalRate(w){return (0.6+0.15*w.sk.negoce)*(S.flags.philo?1.2:1);}
+function etalMarkup(w){return (1.2+0.025*w.sk.negoce+(S.guild?0.05:0))*mult();}
+function staffWage(p){return p.wage*(S.perks.compta&&p.job&&p.job.t==='int'&&p.pro?0.5:1);}
+function dailyCost(){
+  const food=S.prices.ble/4;let c=0;
+  for(const p of family()){c+=(age(p)<12?0.5:1)*food;if(p.job&&p.job.t==='edu')c+=0.6;}
+  for(const p of staff())c+=staffWage(p);
+  c+=HOUSES[S.house].up;
+  if(S.flags.oie)c+=0.3;if(S.flags.chats)c+=0.5;if(S.flags.garde)c+=1.5;
+  return c;
+}
+
+/* ================= Simulation d'un jour ================= */
+function simDay(){
+  S.day++;
+  const m0=S.money;
+  tickPrices();
+  if(S.day%3===0)for(const k of GK){const h=S.hist[k];h.push(S.prices[k]);if(h.length>40)h.shift();}
+  for(const s of S.shocks.filter(s=>s.d===S.day)){S.prices[s.g]=clamp(S.prices[s.g]*s.m,GOODS[s.g].base*0.35,GOODS[s.g].base*3.5);log(s.t,'gold');}
+  S.shocks=S.shocks.filter(s=>s.d>S.day);
+
+  S.money-=dailyCost();
+
+  // personnes
+  for(const p of alive()){
+    if(p.kind==='family'){
+      const a=age(p);
+      let dec=0.0;
+      if(a>40)dec+=(a-40)*0.004*(p.traits.includes('robuste')?0.7:1)*(p.traits.includes('fragile')?1.3:1);
+      p.health=clamp(p.health+(p.health<100?0.08:0)-dec,0,100);
+      if(S.money<-30)hurt(p,0.25);
+      const ill=p.traits.includes('fragile')?1/700:p.traits.includes('robuste')?1/2500:1/1300;
+      if(Math.random()<ill){const n=ri(6,22);hurt(p,n);log(`${p.name} tombe malade (−${n} santé).`,'bad');}
+      if(p.health<25&&!p.warned){p.warned=true;
+        modal({kick:'Santé',title:`${p.name} va très mal`,body:`<p>${esc(p.name)} n’a plus que ${Math.round(p.health)} de santé. Au temple, le médecin grec peut soigner la famille. Changer d’activité pour « Se reposer » aide aussi.</p>`,choices:[{label:'Aller au temple',pri:true,fn:()=>{UI.loc='temple';UI.tab='lieu';}},{label:'Plus tard'}]});}
+      if(p.health>50)p.warned=false;
+    }
+    const j=p.job;if(!j)continue;
+    if(p.prison>S.day){hurt(p,0.08);continue;}
+    if(j.t==='occ'){
+      const o=OCC[j.k];
+      if(age(p)<o.min||(o.req&&!o.req(p))){p.job=null;continue;}
+      S.money+=o.pay(p);
+      if(o.rep)addRep(o.rep);
+      if(o.hp)p.health=clamp(p.health+o.hp*(o.hp<0&&p.traits.includes('robuste')?0.5:1),0,100);
+      for(const k in o.xp)gainXP(p,k,o.xp[k]);
+      if(o.risk&&Math.random()<o.risk-luck()*0.15)caught(p);
+    }else if(j.t==='edu'){gainXP(p,j.k,1.3);if(age(p)>=16){p.job=null;log(`${p.name} a fini ses études.`,'good');}}
+    else if(j.t==='int'){gainXP(p,'negoce',0.4);}
+  }
+
+  // bâtiments
+  let full=false;
+  for(const b of S.buildings){
+    if(b.t==='atelier'){
+      for(const w of workers(b)){
+        if(w.prison>S.day)continue;
+        const u=prodRate(w,b.g),inp=RECIPES[b.g].input*u;
+        if(stockTotal()+u>cap()){full=true;continue;}
+        if(S.money<inp)continue;
+        S.money-=inp;S.stock[b.g]+=u;gainXP(w,'artisanat',0.8);
+      }
+    }else if(b.t==='etal'){
+      const w=workers(b)[0];if(!w||w.prison>S.day)continue;
+      b.acc=Math.min(3,(b.acc||0)+etalRate(w));
+      while(b.acc>=1){
+        let best=null,br=0;
+        for(const k of GK){if(S.stock[k]>=1){const r=S.prices[k]/GOODS[k].base;if(r>br){br=r;best=k;}}}
+        if(!best)break;
+        sellGood(best,1,etalMarkup(w));b.acc-=1;
+      }
+      gainXP(w,'negoce',0.8);
+    }
+  }
+  if(full&&!S.flags.fullWarn){S.flags.fullWarn=true;log('Tes réserves sont pleines : les ateliers s’arrêtent. Vends, ou agrandis ton stockage.','bad');}
+  if(!full)S.flags.fullWarn=false;
+
+  // intendant
+  const it=intendant();
+  if(it&&it.prison<=S.day){
+    const c=S.icfg,gr=grossRate();
+    if(c.autoSell)for(const k of GK){if(S.stock[k]>=1&&S.prices[k]>=GOODS[k].base*c.sell/100)sellGood(k,3,gr);}
+    if(c.dump&&stockTotal()>cap()*0.9){let best=null,br=0;for(const k of GK){if(S.stock[k]>=1){const r=S.prices[k]/GOODS[k].base;if(r>br){br=r;best=k;}}}if(best)sellGood(best,3,gr);}
+    if(c.autoBuy)for(const k of GK){if(S.prices[k]<=GOODS[k].base*c.buy/100&&S.money>c.reserve+buyPrice(k)*2)buyGood(k,2);}
+    if(c.autoHire&&S.day%5===0&&S.money>c.reserve){
+      const b=S.buildings.find(b=>BLD[b.t].slots>workers(b).length);
+      if(b){refreshPool();if(S.pool.length){const ix=b.t==='etal'?bestIdx('negoce'):bestIdx('artisanat');const p=hire(ix);if(p){p.job={t:'bld',b:b.id};log(`${it.name} embauche ${p.name} pour : ${bName(b)}.`);}}}
+    }
+  }
+
+  // expéditions
+  for(const e of S.expeditions.filter(e=>S.day>=e.end))resolveExpedition(e);
+
+  // finances
+  if(S.money<0&&S.day%3===0){const st=staff();if(st.length){const q=pick(st);q.alive=false;q.job=null;log(`${q.name}, impayé, quitte ton service.`,'bad');}}
+  if(S.money<0&&!S.flags.debtWarn){S.flags.debtWarn=true;log('Tu es à découvert. Les employés impayés vont partir, et sous −30 deniers ta famille aura faim.','bad');}
+  if(S.money>=0)S.flags.debtWarn=false;
+  if(S.money<-30&&S.day%30===0)log('Les dettes s’accumulent : ta famille a faim et perd de la santé.','bad');
+
+  // réputation
+  if(S.rep>25)S.rep-=(S.rep-25)*0.0006;
+  if(S.day%DPY===0){S.rival.power=Math.min(100,S.rival.power+2+(S.rep>60?1:0));}
+
+  // naissances
+  const sp=SP(),h=H();
+  if(sp&&h){const mother=h.g==='f'?h:sp;const ma=age(mother);const kids=family().filter(p=>p.role==='child').length;
+    if(ma>=16&&ma<42&&age(h)>=16){const pr=kids<2?1/420:kids<4?1/720:1/1600;if(Math.random()<pr)birth(h,sp);}}
+
+  // morts
+  for(const p of family()){
+    const a=age(p);let dead=p.health<=0;let cause=dead?'maladie et épuisement':'';
+    if(!dead&&a>55&&Math.random()<Math.pow(a-55,2)*1.3e-6){dead=true;cause='grand âge';}
+    if(!dead&&a<5&&Math.random()<3e-5){dead=true;cause='fièvre infantile';}
+    if(dead){if(p.id===S.headId){headDies(cause);return finishDay(m0);}else die(p,cause);}
+  }
+
+  // stats & paliers
+  S.stats.maxMoney=Math.max(S.stats.maxMoney,S.money);S.stats.maxRep=Math.max(S.stats.maxRep,S.rep);
+  checkMS();
+
+  // élection
+  if(doy(S.day)===ELECT_DOY&&S.cand)resolveElection();
+
+  // événements
+  if(S.day>=S.nextEvent){S.nextEvent=S.day+ri(50,100);fireEvent();}
+  finishDay(m0);
+}
+function finishDay(m0){
+  S.flow=S.flow*0.96+(S.money-m0)*0.04;
+  if(S.day%30===0)save();
+}
+function caught(p){
+  if(age(p)<12){addRep(-2);log(`${p.name} est attrapé${G(p,'','e')} la main dans un panier de figues. Fessée publique (−2 réputation).`,'bad');return;}
+  if(Math.random()<0.5){S.money-=25;addRep(-6);log(`${p.name} est pris${G(p,'','e')} en train de voler : 25 deniers d’amende, −6 réputation.`,'bad');}
+  else{p.prison=S.day+30;addRep(-5);log(`${p.name} est jeté${G(p,'','e')} en prison pour vol (30 jours).`,'bad');}
+}
+function birth(h,sp){
+  const g=Math.random()<0.5?'m':'f';
+  const c=mkPerson({name:pick(NAMES[g]),g,born:S.day,role:'child',traits:rollTraits([h,sp])});
+  S.people.push(c);
+  log(`Naissance : ${c.name}, ${G(c,'un fils','une fille')} pour la maison ${S.dynasty}.`,'gold');
+}
+function die(p,cause){
+  p.alive=false;p.job=null;p.died=S.day;p.cause=cause;
+  log(`${p.name} meurt (${cause}), à ${Math.floor(age(p))} ans.`,'bad');
+  if(p.id===S.spouseId){S.spouseId=0;}
+}
+
+/* ================= Paliers & objectifs ================= */
+function palier(){if(S.ms.married||S.ms.citizen||S.ms.heir)return 3;if(S.ms.etal)return 2;return 1;}
+function checkMS(){
+  for(const m of MS){if(!S.ms[m.k]&&m.c()){S.ms[m.k]=S.day;log(`Ambition accomplie : ${m.n}.`,'gold');}}
+  const p=palier();
+  if(p>S.palierShown){S.palierShown=p;
+    if(p===2)modal({kick:'Palier II',title:'Commerce',body:`<p>Ton étal tourne. Tu n’es plus un gamin des quais, tu es marchand${G(H(),'','e')}.</p><p>À présent : <b>construis un atelier</b> pour fabriquer ce que tu vends, <b>embauche au port</b>, et engage un <b>intendant</b> (Maison) pour automatiser les ventes et débloquer la vitesse ×30.</p>`,choices:[{label:'Au travail'}]});
+    if(p===3)modal({kick:'Palier III',title:'La Maison',body:`<p>On parle désormais de « la maison ${esc(S.dynasty)} ».</p><p>Mariages, héritiers, citoyenneté, élections. Ton but : <b>être élu édile</b> au forum, avec un héritier vivant pour porter le nom.</p>`,choices:[{label:'Continuer'}]});
+  }
+  if(S.magistratId&&heirs().length&&!S.victory){S.victory=true;victoryModal();}
+}
+
+/* ================= Succession & fin ================= */
+function headDies(cause){
+  const h=H();h.alive=false;h.job=null;h.died=S.day;h.cause=cause;
+  S.ancestors.push({name:h.name,born:h.born,died:S.day,gen:S.gen,cause,mag:S.magistratId===h.id});
+  log(`${h.name} ${S.dynasty} meurt (${cause}) à ${Math.floor(age(h))} ans.`,'bad');
+  const elig=family().filter(p=>['child','adopted','sibling'].includes(p.role));
+  if(!elig.length){endRun(`${h.name} est mort${G(h,'','e')} sans héritier. La lignée ${S.dynasty} s’éteint.`);return;}
+  const fun=Math.max(0,S.money*0.1);S.money-=fun;S.cand=null;
+  elig.sort((a,b)=>a.born-b.born);
+  modal({kick:`Génération ${S.gen} · fin`,title:`${h.name} n’est plus`,
+    body:`<p>${esc(h.name)} meurt à ${Math.floor(age(h))} ans (${esc(cause)}). Les funérailles coûtent ${f0(fun)} deniers.</p><p>Qui reprend le nom ${esc(S.dynasty)} ?</p>`,
+    choices:elig.map(p=>({label:`${p.name}, ${Math.floor(age(p))} ans`,hint:`${roleName(p)} · Négoce ${p.sk.negoce} · Artisanat ${p.sk.artisanat} · Éloquence ${p.sk.eloquence}${p.traits.length?' · '+p.traits.map(t=>TRAITS[t].n).join(', '):''}`,fn:()=>succeed(p)}))});
+}
+function succeed(n){
+  const old=byId(S.spouseId);if(old&&old.alive)old.role='elder';
+  for(const p of family())if(p!==n&&(p.role==='child'||p.role==='adopted'))p.role='sibling';
+  n.role='head';S.headId=n.id;S.spouseId=0;S.gen++;S.cands=[];
+  if(!n.job&&age(n)>=8)n.job={t:'occ',k:'porter'};
+  log(`${n.name} devient chef de la maison ${S.dynasty}. Génération ${S.gen}.`,'gold');
+  const young=age(n)<16;
+  return `${n.name} prend la tête de la maison.${young?' Encore enfant, il faudra survivre jusqu’à l’âge de se marier.':''} Pense à lui trouver ${G(n,'une épouse','un époux')} au temple pour assurer la suite.`;
+}
+function heritagePoints(){
+  const msc=Object.keys(S.ms).length;
+  return S.gen*2+Math.floor(Math.log2(1+Math.max(0,S.stats.maxMoney)/50))+Math.floor(Math.max(0,S.stats.maxRep)/12)+msc+(S.victory?8:0);
+}
+function endRun(text){
+  S.over=true;
+  const pts=heritagePoints();
+  META.points+=pts;
+  META.runs.unshift({dyn:S.dynasty,gens:S.gen,years:Math.floor(S.day/DPY),victory:S.victory,pts,maxMoney:Math.round(S.stats.maxMoney)});
+  META.runs=META.runs.slice(0,20);saveMeta();clearSave();
+  modal({kick:S.victory?'La lignée est close':'Fin de la lignée',title:S.victory?`Gloire aux ${S.dynasty}`:`Les ${S.dynasty} s’éteignent`,wide:true,
+    body:`<p>${esc(text)}</p><div class="stats"><div><b>${S.gen}</b><span>Générations</span></div><div><b>${Math.floor(S.day/DPY)}</b><span>Années</span></div><div><b>${f0(S.stats.maxMoney)}</b><span>Fortune max</span></div></div><p>Tu gagnes <b class="gold">${pts} points d’Héritage</b> (total : ${META.points}). Dépense-les pour commencer les prochaines lignées avec des origines, des reliques et des savoirs.</p>`,
+    choices:[{label:'Dépenser l’Héritage',pri:true,fn:()=>openShop(true)},{label:'Nouvelle lignée',fn:()=>openTitle()}]});
+}
+function victoryModal(){
+  modal({kick:'Victoire',title:'Édile de Thalyra',
+    body:`<p>${esc(H().name)} ${esc(S.dynasty)} siège parmi les magistrats, et un héritier attend son tour. Ce qui était un enfant affamé sur les quais est devenu une Maison.</p><p>Le prototype s’arrête ici : la suite (le Sénat, la mer, puis les étoiles) viendra plus tard. Tu peux continuer à jouer librement ou clore la lignée pour encaisser ton Héritage (+8 points de victoire).</p>`,
+    choices:[{label:'Continuer à jouer',hint:'Tu pourras clore la lignée depuis l’onglet Ambitions.'},{label:'Clore la lignée',pri:true,fn:()=>{endRun('Ta dynastie entre dans la légende de Thalyra.');}}]});
+}
+
+/* ================= Élections ================= */
+function myScore(){const h=H();return S.rep*0.8+h.sk.eloquence*4+(S.cand?S.cand.camp+S.cand.bribe:0)+(S.flags.ane?5:0)+(S.magistratId?0:0);}
+function resolveElection(){
+  const c=S.cand;S.cand=null;
+  let win,me=myScore()+rnd(-12,12),them=S.rival.power+rnd(-12,12);
+  if(S.flags.lottery){win=Math.random()<0.35+luck();S.flags.lottery=false;}else win=me>them;
+  const h=H();
+  if(win){S.magistratId=h.id;addRep(15);log(`${h.name} est élu${G(h,'','e')} édile de Thalyra !`,'gold');
+    modal({kick:'Élections · mois VI',title:'Élu !',body:`<p>Le peuple de Thalyra a parlé : ${esc(h.name)} ${esc(S.dynasty)} devient <b>édile</b>. Tu surveilles désormais les marchés, les jeux et les égouts. Surtout les égouts.</p><p class="muted">Score : ${Math.round(me)} contre ${Math.round(them)} pour ${esc(S.rival.n)}.</p>`,choices:[{label:'Gloire !'}]});}
+  else{addRep(-3);log(`Défaite aux élections face à ${S.rival.n}.`,'bad');
+    modal({kick:'Élections · mois VI',title:'Battu',body:`<p>${esc(S.rival.n)} l’emporte. Ses partisans défilent sous tes fenêtres avec des pancartes peu flatteuses.</p><p class="muted">Score : ${Math.round(me)} contre ${Math.round(them)}. Plus de réputation, d’Éloquence ou de campagne la prochaine fois.</p>`,choices:[{label:'L’an prochain'}]});}
+}
+
+/* ================= Expéditions ================= */
+function resolveExpedition(e){
+  S.expeditions=S.expeditions.filter(x=>x!==e);
+  let sink=0.2+(S.flags.piratesAngry?0.1:0)-luck();
+  if(S.flags.pirates||S.flags.oracleSea)sink=0;S.flags.oracleSea=false;
+  if(Math.random()<sink){log(`Le navire parti pour ${e.dest} a sombré. ${f0(e.amt)} deniers engloutis.`,'bad');return;}
+  const r=Math.random()+luck()+0.025*H().sk.negoce+(S.flags.sirene?0.08:0);
+  let m=r<0.45?1.3:r<0.8?1.8:r<1.0?2.5:4.5;
+  if(S.flags.pirates)m*=0.85;
+  if(S.flags.carte){m*=2;S.flags.carte=false;}
+  const gain=e.amt*m;S.money+=gain;
+  if(m>=4)modal({kick:'Retour d’expédition',title:'Une fortune venue de la mer',body:`<p>${pick(JACKPOT)}</p><p>Ton investissement de ${f0(e.amt)} deniers en rapporte <b class="gold">${f0(gain)}</b>.</p>`,choices:[{label:'Par Neptune !'}]});
+  log(`Retour de ${e.dest} : ${f0(e.amt)} investis, ${f0(gain)} deniers rapportés (×${f1(m)}).`,'gold');
+}
+
+/* ================= Main-d'œuvre ================= */
+function refreshPool(force){
+  if(!force&&S.pool.length&&S.day-S.poolDay<30)return;
+  S.poolDay=S.day;S.pool=[];
+  for(let i=0;i<3;i++){const g=Math.random()<0.6?'m':'f';const main=pick(SKK);const sk={negoce:ri(0,1),artisanat:ri(0,1),eloquence:ri(0,1)};sk[main]=ri(1,4);
+    const mx=Math.max(sk.negoce,sk.artisanat);
+    S.pool.push({name:pick(NAMES[g]),g,sk,wage:Math.round((1.0+0.3*mx)*10)/10,traits:Math.random()<0.5?[pick(Object.keys(TRAITS))]:[]});}
+}
+function bestIdx(k){let bi=0;S.pool.forEach((c,i)=>{if(c.sk[k]>S.pool[bi].sk[k])bi=i;});return bi;}
+function hire(i){const c=S.pool[i];if(!c)return null;S.pool.splice(i,1);const p=mkPerson({name:c.name,g:c.g,kind:'staff',role:'staff',born:S.day-ri(18,40)*DPY,sk:Object.assign({},c.sk),wage:c.wage,traits:c.traits});S.people.push(p);return p;}
+
+/* ================= Mariage ================= */
+function genCands(){
+  const h=H();const g=h.g==='m'?'f':'m';
+  const T=[{t:'Modeste',rep:0,dot:[10,40],sk:[0,2],gain:0,house:0,cit:false,fam:['du potier','du pêcheur','du foulon','du boulanger','du cordier']},
+    {t:'Aisé',rep:25,dot:[90,220],sk:[1,4],gain:3,house:1,cit:false,fam:['d’un armateur','d’un changeur','d’un maître verrier','d’un marchand d’encens']},
+    {t:'Noble',rep:50,dot:[350,700],sk:[2,5],gain:8,house:1,cit:true,fam:['d’un sénateur','d’une vieille famille patricienne','d’un ancien consul']}];
+  S.cands=T.map(t=>({name:pick(NAMES[g]),g,tier:t.t,fam:pick(t.fam),rep:t.rep,dot:ri(t.dot[0],t.dot[1]),gain:t.gain,house:t.house,cit:t.cit,age:ri(15,24),
+    sk:{negoce:ri(t.sk[0],t.sk[1]),artisanat:ri(t.sk[0],t.sk[1]),eloquence:ri(t.sk[0],t.sk[1])},traits:rollTraits()}));
+  S.candsDay=S.day;
+}
+function marry(c,extra){
+  const sp=mkPerson({name:c.name,g:c.g,born:S.day-c.age*DPY,role:'spouse',sk:Object.assign({},c.sk),traits:c.traits});
+  sp.job={t:'occ',k:sp.sk.eloquence>=3?'scribe':sp.sk.artisanat>=sp.sk.negoce?'apprenti':'commis'};
+  S.people.push(sp);S.spouseId=sp.id;S.money+=c.dot;addRep(c.gain);S.cands=[];
+  log(`Mariage de ${H().name} et ${sp.name} ${c.fam}. Dot : ${f0(c.dot)} deniers.`,'gold');
+  return sp;
+}
+
+/* ================= Événements ================= */
+function rf(){return family().filter(p=>p.id!==S.headId);}
+const EV=[
+ {id:'oie',title:'L’oie sacrée',t:()=>`Une oie du temple de Junon te suit partout depuis trois jours. Les prêtresses y voient un signe : tu serais un élu des dieux.`,
+  ch:[{l:'Accepter d’être l’élu',h:'+12 réputation, mais l’oie vit chez toi et mange beaucoup',f:()=>{addRep(12);S.flags.oie=true;return 'Les prêtresses te bénissent. L’oie s’installe dans ta cour et terrorise les voisins (0,3 denier par jour de grain).';}},
+      {l:'La chasser à coups de sandale',h:'−6 réputation',f:()=>{addRep(-6);return 'Les prêtresses notent ton nom sur une tablette.';}},
+      {l:'La manger',h:'Bon repas, très mauvaise idée',f:()=>{H().health=clamp(H().health+15,0,100);addRep(-15);return 'Délicieuse. Toute la ville l’apprend avant le dessert (−15 réputation).';}}]},
+ {id:'vapeur',c:()=>S.day>200,title:'La machine qui bout',t:()=>`Héron le Jeune, inventeur d’Alexandrie, te propose les plans d’une « machine qui bout et qui pousse ». Il en veut 60 deniers.`,
+  ch:[{l:'Acheter les plans (60 d)',r:()=>S.money>=60,h:'Ateliers +25 % de production',f:()=>{S.money-=60;S.flags.vapeur=true;if(Math.random()<0.25){hurt(H(),10);return 'Le prototype explose. Tu n’as plus de sourcils, mais la deuxième version marche : tes ateliers produisent 25 % de plus.';}return 'La machine siffle, crache et fonctionne. Tes ateliers produiront 25 % de plus. Tu as 600 ans d’avance.';}},
+      {l:'Le dénoncer comme sorcier',h:'+5 réputation',f:()=>{addRep(5);return 'Héron s’enfuit en Bithynie. Dans 1 800 ans, quelqu’un d’autre aura la même idée.';}},
+      {l:'Refuser poliment'}]},
+ {id:'chats',title:'L’oncle aux quarante chats',t:()=>`Ton oncle, que tout le monde croyait mort, revient d’Égypte avec quarante chats. Il ne donne aucune explication.`,
+  ch:[{l:'Les accueillir',h:'Plus de rats, 0,5 d par jour de poisson',f:()=>{S.flags.chats=true;addRep(3);return 'Les marchands égyptiens de passage te saluent désormais très bas. Les rats ont quitté le quartier.';}},
+      {l:'Vendre les chats à un Égyptien',h:'+45 deniers, −8 réputation',f:()=>{S.money+=45;addRep(-8);return 'Le marchand pleure de joie. Ton oncle ne t’adresse plus la parole.';}},
+      {l:'Renvoyer l’oncle et ses chats',f:()=>'Il part en maudissant ta descendance jusqu’à la septième génération. Probablement sans effet.'}]},
+ {id:'ane',c:()=>S.day>720,title:'Un âne au Sénat',t:()=>`Par une erreur de vote que personne n’ose corriger, un âne nommé Incitatus II a été élu édile adjoint. Il a ses partisans.`,
+  ch:[{l:'Lui offrir des carottes de qualité (8 d)',r:()=>S.money>=8,h:'+6 réputation, un allié aux élections',f:()=>{S.money-=8;addRep(6);S.flags.ane=true;return 'L’âne te regarde avec gratitude. Ses partisans aussi (+5 à tes futurs scores électoraux).';}},
+      {l:'Le ridiculiser au forum',h:'Éloquence, mais −2 réputation',f:()=>{gainXP(H(),'eloquence',50);addRep(-2);return 'La foule rit. Les partisans de l’âne, beaucoup moins.';}},
+      {l:'L’ignorer'}]},
+ {id:'naufrage',rep:true,title:'Naufrage d’un convoi de vin',t:()=>`Un convoi de vin de Campanie a sombré au large. Les tavernes s’affolent.`,
+  ch:[{l:'Vérifier tes amphores',f:()=>{S.prices.vin=Math.min(GOODS.vin.base*3.5,S.prices.vin*1.9);return 'Le prix du vin s’envole pour quelques semaines. C’est le moment de vendre.';}}]},
+ {id:'grenouilles',rep:true,title:'Pluie de grenouilles',t:()=>`Il pleut des grenouilles sur Thalyra depuis l’aube. Les augures sont formels : c’est mauvais pour le blé.`,
+  ch:[{l:'Les ramasser et les vendre aux Gaulois',h:'Quelques deniers, −2 réputation',f:()=>{S.prices.ble*=1.6;const n=ri(15,35);S.money+=n;addRep(-2);return `Les Gaulois adorent. +${n} deniers. Le prix du blé grimpe.`;}},
+      {l:'Organiser une prière publique (10 d)',r:()=>S.money>=10,h:'+5 réputation',f:()=>{S.prices.ble*=1.6;S.money-=10;addRep(5);return 'Les grenouilles cessent de tomber le lendemain. Coïncidence ? La foule pense que non. Le blé reste cher.';}}]},
+ {id:'philo',c:()=>countB('etal')>0,title:'Le philosophe dans la jarre',t:()=>`Un philosophe qui vit dans une jarre s’est installé devant ton étal. Il insulte les clients, mais il en attire aussi.`,
+  ch:[{l:'Le laisser',h:'Ventes de l’étal +20 %, −3 réputation',f:()=>{S.flags.philo=true;addRep(-3);gainXP(H(),'eloquence',40);return 'Il traite ton meilleur client de « chien ». Le client revient le lendemain avec ses amis.';}},
+      {l:'Lui offrir une jarre ailleurs (5 d)',r:()=>S.money>=5,f:()=>{S.money-=5;return 'Il accepte, à condition qu’elle soit plus grande.';}}]},
+ {id:'olives',rep:true,title:'Le concours d’olives',t:()=>`Grand concours de mangeurs d’olives au marché. Le record est de 312, tenu par un certain Gros Marcus.`,
+  ch:[{l:'Participer',h:'Gloire ou indigestion',f:()=>{if(chance(0.4)){S.money+=30;addRep(5);return 'Tu en avales 313. Gros Marcus te salue. +30 deniers, +5 réputation.';}hurt(H(),12);return 'Tu t’arrêtes à 140, le visage vert (−12 santé).';}},
+      {l:'Parier 10 d sur Gros Marcus',r:()=>S.money>=10,f:()=>{if(Math.random()<0.55){S.money+=12;return 'Gros Marcus gagne avec 330 olives. +12 deniers.';}S.money-=10;return 'Gros Marcus s’étouffe au 200e noyau (il va bien). −10 deniers.';}},
+      {l:'Regarder'}]},
+ {id:'oracle',rep:true,title:'La vieille au trépied',t:()=>`Une vieille femme assise sur un trépied propose de te prédire l’avenir pour 10 deniers.`,
+  ch:[{l:'Payer (10 d)',r:()=>S.money>=10,f:()=>{S.money-=10;if(Math.random()<0.5){S.flags.oracleSea=true;return '« Ce qui part en mer reviendra. » Ta prochaine expédition ne coulera pas.';}const g=pick(GK.filter(k=>k!=='ble'));S.shocks.push({d:S.day+ri(15,30),g,m:1.8,t:`Comme prédit par la vieille, le prix ${DE[g]} s’envole.`});return `« Le prix ${DE[g]} va monter avant la prochaine lune. » À toi d’en faire des réserves.`;}},
+      {l:'Passer ton chemin'}]},
+ {id:'torches',rep:true,c:()=>S.buildings.length>0&&!S.flags.garde,kick:'Maison Crassidès',title:'Des torches dans la nuit',t:()=>`Des voyous payés par la maison Crassidès rôdent autour de tes ateliers avec des torches.`,
+  ch:[{l:'Payer des gardes (30 d)',r:()=>S.money>=30,f:()=>{S.money-=30;return 'Les voyous repartent bredouilles.';}},
+      {l:'Les affronter toi-même',h:'Risqué',f:()=>{if(chance(0.5)){S.rival.power-=4;addRep(4);return 'Tu les mets en fuite. Toute la rue t’acclame et Crassos perd la face.';}hurt(H(),20);loseStock(0.4);return 'Tu prends un coup de bâton (−20 santé) et une partie de ton stock part en fumée.';}},
+      {l:'Laisser faire',f:()=>{const r=countB('entrepot')?0.2:0.5;loseStock(r);return `Une partie de tes réserves brûle (${Math.round(r*100)} %).`;}}]},
+ {id:'fievre',rep:true,ctx:()=>pick(family()),title:'La fièvre des marais',t:x=>`La fièvre des marais frappe ta maison. ${x.name} est brûlant${G(x,'','e')} et délire en grec.`,
+  ch:[{l:'Appeler un médecin grec (20 d)',r:()=>S.money>=20,f:x=>{S.money-=20;hurt(x,5);return `${x.name} se remet vite.`;}},
+      {l:'Prier Esculape (3 d)',r:()=>S.money>=3,f:x=>{S.money-=3;if(chance(0.5)){hurt(x,5);return 'Esculape écoute.';}hurt(x,30);return `Esculape était occupé. ${x.name} perd 30 de santé.`;}},
+      {l:'Attendre',f:x=>{const n=x.traits.includes('robuste')?10:x.traits.includes('fragile')?40:25;hurt(x,n);return `${x.name} perd ${n} de santé.`;}}]},
+ {id:'gladiateur',title:'Le gladiateur manchot',t:()=>`Spiculus, gladiateur à la retraite, cherche un emploi. Il n’a plus qu’un bras, mais un regard qui suffit.`,
+  ch:[{l:'L’engager comme garde (1,5 d/jour)',h:'Protège contre les voyous de Crassos',f:()=>{S.flags.garde=true;return 'Spiculus s’installe devant ta porte. Plus personne ne s’approche avec une torche.';}},{l:'Refuser'}]},
+ {id:'sirene',title:'Une sirène au port',t:()=>`Une sirène s’est échouée dans le port. Elle chante faux et réclame du poisson.`,
+  ch:[{l:'Vendre des billets pour l’entendre',h:'+30 à 60 deniers, −4 réputation',f:()=>{const n=ri(30,60);S.money+=n;addRep(-4);return `Elle te maudit en grec ancien. Le public adore. +${n} deniers.`;}},
+      {l:'La remettre à la mer',h:'+6 réputation, chance en mer',f:()=>{addRep(6);S.flags.sirene=true;return 'Elle promet de veiller sur tes navires. Elle chante encore faux en s’éloignant.';}}]},
+ {id:'effigie',c:()=>S.money>100,title:'Des pièces à ton effigie',t:()=>`Un faussaire frappe des pièces à ton effigie. Elles circulent déjà au marché.`,
+  ch:[{l:'Lui en acheter un sac (30 d)',r:()=>S.money>=30,h:'+10 réputation… si personne ne remonte jusqu’à toi',f:()=>{S.money-=30;if(Math.random()<0.3){S.money-=60;addRep(-10);return 'Les magistrats remontent jusqu’à toi : 60 deniers d’amende et −10 réputation.';}addRep(10);return 'Tout Thalyra connaît ton profil. Il est flatteur.';}},
+      {l:'Le dénoncer',h:'+4 réputation',f:()=>{addRep(4);return 'Le faussaire part aux mines. Tes pièces deviennent des objets de collection.';}}]},
+ {id:'recensement',rep:true,c:()=>S.money>80,title:'Le recensement',t:()=>`Les censeurs passent. Ils réclament un dixième de ta fortune, soit ${f0(S.money*0.1)} deniers.`,
+  ch:[{l:'Payer',h:'+3 réputation',f:()=>{S.money*=0.9;addRep(3);return 'Les censeurs inscrivent ton nom parmi les contribuables honnêtes.';}},
+      {l:'Cacher tes coffres',h:'Risqué',f:()=>{if(chance(0.55))return 'Les censeurs ne trouvent qu’une chèvre et repartent.';S.money*=0.75;addRep(-8);return 'Ils trouvent les coffres sous la chèvre. −25 % de ta fortune et −8 réputation.';}}]},
+ {id:'coffret',title:'Le coffret de l’inconnu',t:()=>`Un vieil inconnu meurt dans ta rue et te laisse un coffret scellé de cire noire.`,
+  ch:[{l:'L’ouvrir',f:()=>{const r=Math.random();if(r<0.4){S.money+=80;return 'Quatre-vingts deniers d’argent, et une lettre d’amour jamais envoyée.';}if(r<0.75){S.flags.carte=true;return 'Une carte marine annotée. Ta prochaine expédition rapportera le double.';}hurt(H(),15);return 'Une malédiction en bonne et due forme. Tu te sens mal pendant des semaines (−15 santé).';}},
+      {l:'Le porter au temple',h:'+4 réputation',f:()=>{addRep(4);return 'Les prêtres te remercient et gardent le coffret. Ils ont l’air soulagés.';}}]},
+ {id:'alliance',c:()=>!SP()&&age(H())>=16&&age(H())<45,kick:'Maison Crassidès',title:'Une alliance empoisonnée',t:()=>`${S.rival.n} te propose d’épouser l’un${G(H(),'e','')} de ses ${G(H(),'nièces','neveux')}. La dot est généreuse. L’alliance aussi.`,
+  ch:[{l:'Accepter',h:'Dot de 150 deniers, mais Crassos gagne en influence',f:()=>{const g=H().g==='m'?'f':'m';marry({name:pick(NAMES[g]),g,fam:'de la maison Crassidès',dot:150,gain:5,age:ri(16,22),sk:{negoce:2,artisanat:1,eloquence:2},traits:rollTraits()});S.rival.power+=5;return 'Le mariage est somptueux. Crassos fait un discours de quarante minutes sur lui-même.';}},
+      {l:'Refuser sèchement',h:'+2 réputation, Crassos se vexe',f:()=>{S.rival.power+=3;addRep(2);return 'On parle de ton audace dans tout le forum.';}}]},
+ {id:'greve',c:()=>staff().length>=2,title:'Grève des ouvriers',t:()=>`Les ouvriers de Thalyra se mettent en grève. Les tiens réclament 0,3 denier de plus par jour.`,
+  ch:[{l:'Augmenter tout le monde',h:'+3 réputation',f:()=>{for(const p of staff())p.wage=Math.round((p.wage+0.3)*10)/10;addRep(3);return 'Les ouvriers t’acclament. Ils travaillent en chantant (faux).';}},
+      {l:'Refuser',h:'Production divisée par deux pendant 30 jours',f:()=>{S.flags.greve=S.day+30;return 'Les ateliers tournent au ralenti pendant un mois.';}}]},
+ {id:'chatcelebre',c:()=>S.flags.chats,title:'Le chat sacrilège',t:()=>`L’un des chats de ton oncle a volé un poisson sacré sur l’autel de Neptune. Il est désormais célèbre.`,
+  ch:[{l:'Le présenter comme un signe divin',h:'Selon ton Éloquence',f:()=>{if(chance(0.3+0.07*H().sk.eloquence)){addRep(10);return 'La foule y croit. Le chat a désormais sa statue (petite).';}addRep(-5);return 'Personne n’y croit. On te surnomme « le voleur de poisson ».';}},
+      {l:'Payer le poisson (15 d)',r:()=>S.money>=15,f:()=>{S.money-=15;addRep(1);return 'Neptune est remboursé. Le chat, lui, ne regrette rien.';}}]},
+ {id:'banquet',rep:true,c:()=>S.rep>=15,title:'Invitation chez un sénateur',t:()=>`Un sénateur t’invite à un banquet. Il y aura des loirs au miel et des gens importants.`,
+  ch:[{l:'Y aller avec un cadeau (25 d)',r:()=>S.money>=25,h:'+6 réputation, Éloquence',f:()=>{S.money-=25;addRep(6);gainXP(H(),'eloquence',40);return 'Tu brilles entre le loir et le flamant rose.';}},
+      {l:'Y aller les mains vides',f:()=>{if(chance(0.5)){addRep(3);return 'Personne ne remarque rien. +3 réputation.';}addRep(-3);return 'On remarque. −3 réputation.';}},
+      {l:'Décliner'}]},
+ {id:'inondation',rep:true,c:()=>stockTotal()>5,title:'Le fleuve déborde',t:()=>`Le fleuve sort de son lit. L’eau entre dans les réserves de tout le quartier.`,
+  ch:[{l:'Constater les dégâts',f:()=>{const r=countB('entrepot')?0.1:0.5;loseStock(r);return `Tu perds ${Math.round(r*100)} % de ton stock.${countB('entrepot')?' L’entrepôt a tenu bon.':' Un entrepôt t’aurait protégé.'}`;}}]},
+ {id:'statue',c:()=>S.day>500,kick:'Maison Crassidès',title:'La statue de Crassos',t:()=>`${S.rival.n} fait ériger sa propre statue sur le forum. Elle est très grande et très laide.`,
+  ch:[{l:'Faire ériger la tienne, plus grande (120 d)',r:()=>S.money>=120,h:'+12 réputation',f:()=>{S.money-=120;addRep(12);S.rival.power-=2;return 'Ta statue dépasse la sienne d’une tête. Elle est presque aussi laide.';}},
+      {l:'La couvrir de graffitis la nuit',h:'Risqué',f:()=>{if(chance(0.5)){S.rival.power-=6;return '« CRASSOS EST UN ÂNE », en grec et en latin. La ville rit pendant des semaines.';}S.money-=40;addRep(-6);return 'Pris sur le fait, pinceau à la main : 40 deniers d’amende, −6 réputation.';}},
+      {l:'Laisser faire',f:()=>{S.rival.power+=2;return 'La statue regarde ta maison, de haut.';}}]},
+ {id:'prodige',rep:true,ctx:()=>pick(family().filter(p=>p.role==='child'&&age(p)>=6&&age(p)<16)),c:()=>family().some(p=>p.role==='child'&&age(p)>=6&&age(p)<16),title:'Un enfant prodige',t:x=>`${x.name} récite Homère à l’envers et calcule plus vite que les changeurs. Les maîtres d’école sont impressionnés.`,
+  ch:[{l:'Payer un précepteur grec (50 d)',r:()=>S.money>=50,h:'+1 Négoce, +1 Éloquence',f:x=>{S.money-=50;x.sk.negoce=Math.min(10,x.sk.negoce+1);x.sk.eloquence=Math.min(10,x.sk.eloquence+1);return `${x.name} fait des progrès spectaculaires.`;}},
+      {l:'L’envoyer travailler',f:x=>{gainXP(x,'negoce',30);return `${x.name} apprend sur le tas.`;}}]},
+ {id:'comete',title:'La comète',t:()=>`Une comète traverse le ciel trois nuits durant. Toute la ville se demande ce qu’elle annonce.`,
+  ch:[{l:'Annoncer une prophétie au forum',h:'Selon ton Éloquence',f:()=>{if(chance(0.35+0.06*H().sk.eloquence)){addRep(9);return 'La foule te porte en triomphe. Tu as annoncé « de grandes choses » : c’est assez vague pour être vrai.';}addRep(-4);return 'On se moque de toi jusqu’au port.';}},
+      {l:'Vendre de la « poussière de comète »',h:'+20 à 45 deniers, −3 réputation',f:()=>{const n=ri(20,45);S.money+=n;addRep(-3);return `C’est du sable. Il se vend très bien. +${n} deniers.`;}}]},
+ {id:'pigeon',rep:true,ctx:()=>pick(GK.filter(k=>k!=='ble')),title:'Le pigeon égaré',t:g=>`Un pigeon voyageur tombe dans ta cour. Son message, destiné à un armateur, dit : « Achète ${GOODS[g].n.toLowerCase()}, le prix va doubler. »`,
+  ch:[{l:'Garder l’information pour toi',h:'À toi d’acheter au marché',f:g=>{S.shocks.push({d:S.day+ri(15,30),g,m:1.9,t:`Comme l’annonçait le pigeon, le prix ${DE[g]} double.`});return `Le prix ${DE[g]} doublera d’ici un mois. Remplis tes réserves.`;}},
+      {l:'Rendre le pigeon à l’armateur',h:'+4 réputation',f:()=>{addRep(4);return 'L’armateur te remercie et parle de toi en bien.';}}]},
+ {id:'pirates',c:()=>S.day>400,title:'Une offre cilicienne',t:()=>`Des pirates ciliciens proposent un « partenariat » : ils épargnent tes navires en échange d’une part des bénéfices.`,
+  ch:[{l:'Accepter',h:'Tes navires ne coulent plus, −15 % de gains, −5 réputation',f:()=>{S.flags.pirates=true;addRep(-5);return 'Leur chef t’envoie un perroquet en gage d’amitié.';}},
+      {l:'Refuser'},
+      {l:'Les dénoncer au Sénat',h:'+7 réputation, ils s’en souviendront',f:()=>{addRep(7);S.flags.piratesAngry=true;return 'Le Sénat te félicite. Les pirates, beaucoup moins.';}}]},
+ {id:'mercure',title:'Le voyageur aux sandales ailées',t:()=>`Un voyageur aux sandales étrangement ailées demande l’hospitalité pour la nuit.`,
+  ch:[{l:'L’accueillir (5 d)',r:()=>S.money>=5,f:()=>{S.money-=5;const h=H();h.sk.negoce=Math.min(10,h.sk.negoce+1);return 'Au matin, il a disparu. Tu comptes plus vite qu’avant (+1 Négoce).';}},
+      {l:'Refuser',f:()=>'Tu as l’étrange impression d’avoir raté quelque chose.'}]},
+ {id:'tirage',c:()=>!!S.cand,title:'Le tirage au sort',t:()=>`Le Sénat décide, pour cette année seulement, de tirer les magistrats au sort, « à l’athénienne ».`,
+  ch:[{l:'Accepter le sort',h:'35 % de chances, quel que soit ton score',f:()=>{S.flags.lottery=true;return 'Les jetons sont dans l’urne.';}},
+      {l:'Protester au nom de la tradition',h:'+3 réputation, vote normal',f:()=>{addRep(3);return 'Le Sénat recule. On votera normalement.';}}]},
+ {id:'proces',rep:true,c:()=>S.day>300&&S.money>60,kick:'Maison Crassidès',title:'Le procès de l’amphore',t:()=>`${S.rival.n} t’intente un procès : il prétend qu’une de tes amphores lui appartient.`,
+  ch:[{l:'Plaider toi-même',h:'Selon ton Éloquence',f:()=>{if(chance(0.3+0.08*H().sk.eloquence)){addRep(6);S.rival.power-=3;return 'Ta plaidoirie est citée dans les écoles. Crassos repart sans amphore.';}S.money-=40;addRep(-4);return 'Le juge s’endort, puis donne raison à Crassos. −40 deniers, −4 réputation.';}},
+      {l:'Payer un avocat (35 d)',r:()=>S.money>=35,f:()=>{S.money-=35;return 'L’avocat gagne en dix minutes. Il facture une heure.';}},
+      {l:'Lui donner l’amphore',f:()=>{S.money-=20;S.rival.power+=2;return 'Crassos l’exhibe au forum comme un trophée.';}}]},
+ {id:'rats',rep:true,c:()=>stockTotal()>5&&!S.flags.chats&&!S.perks.chat,title:'Les rats',t:()=>`Des rats ont envahi tes réserves. Ils sont gros et n’ont peur de rien.`,
+  ch:[{l:'Constater les dégâts',f:()=>{S.stock.ble*=0.4;S.stock.etoffe*=0.7;return 'Ils ont mangé une bonne part du blé et grignoté les étoffes. Un chat aurait aidé.';}}]},
+ // pack absurde
+ {id:'elephants',pack:'absurde',title:'Le général perdu',t:()=>`Un général carthaginois arrive au port avec trente éléphants et demande la route de Rome.`,
+  ch:[{l:'Lui indiquer la bonne route',h:'+3 réputation',f:()=>{addRep(3);return 'Il te remercie et part vers le nord. On n’entendra plus parler de lui avant longtemps.';}},
+      {l:'Lui vendre tout ton vin au double du cours',r:()=>S.stock.vin>=1,f:()=>{const n=Math.floor(S.stock.vin);const g=n*S.prices.vin*2;S.stock.vin-=n;S.money+=g;return `Les éléphants aussi aiment le vin. +${f0(g)} deniers.`;}},
+      {l:'L’envoyer en Gaule',h:'+40 deniers',f:()=>{S.money+=40;return 'Il te paie 40 deniers pour l’information. Les Gaulois vont être surpris.';}}]},
+ {id:'fantome',pack:'absurde',title:'Le fantôme de l’aïeul',t:()=>`Le fantôme d’un ancêtre revient hanter l’atrium. Il critique la gestion de la maison.`,
+  ch:[{l:'Écouter ses conseils',h:'Négoce',f:()=>{gainXP(H(),'negoce',90);return 'Il a des idées très précises sur le prix de l’huile. Il a raison, en plus.';}},
+      {l:'Faire exorciser la maison (15 d)',r:()=>S.money>=15,f:()=>{S.money-=15;addRep(2);return 'Le fantôme part en claquant une porte qu’il ne peut pas toucher.';}}]},
+ {id:'mais',pack:'absurde',title:'La plante qui éclate',t:()=>`Un marchand venu « de l’autre côté de l’océan » vend une plante dont les grains éclatent quand on les chauffe.`,
+  ch:[{l:'Acheter un sac (25 d)',r:()=>S.money>=25,h:'Ouvriers +10 %',f:()=>{S.money-=25;S.flags.mais=true;return 'Tes ouvriers en raffolent et travaillent 10 % de plus pour en avoir.';}},{l:'Refuser'}]},
+ {id:'olympe',pack:'absurde',title:'Les jeux de l’Olympe',t:()=>`Les dieux organisent un concours de lancer d’amphore. Ton nom a été tiré au sort. Refuser serait mal vu là-haut.`,
+  ch:[{l:'Lancer',f:()=>{if(chance(0.4)){addRep(15);S.money+=50;return 'L’amphore retombe en Sicile. Les dieux applaudissent : +15 réputation, +50 deniers.';}hurt(H(),10);return 'Elle te retombe sur le pied (−10 santé). Hermès rit très fort.';}}]},
+ {id:'pythie',pack:'absurde',title:'La prophétie des étoiles',t:()=>`Une pythie annonce que ta lignée régnera un jour sur les étoiles. Personne ne sait ce que ça veut dire.`,
+  ch:[{l:'Faire graver la prophétie (20 d)',r:()=>S.money>=20,h:'+8 réputation',f:()=>{S.money-=20;addRep(8);return 'La stèle est installée devant ta porte. Les astronomes viennent la lire.';}},
+      {l:'S’en réjouir en silence',f:()=>'Tu lèves les yeux plus souvent qu’avant.'}]},
+ {id:'automate',pack:'absurde',title:'L’automate de bronze',t:()=>`Un automate de bronze construit par un Grec un peu fou demande à travailler pour toi. Il ne mange pas et ne dort pas.`,
+  ch:[{l:'L’embaucher',h:'Un ouvrier Artisanat 4, sans salaire',f:()=>{const p=mkPerson({name:'Talos',g:'m',kind:'staff',role:'staff',born:S.day-30*DPY,sk:{negoce:0,artisanat:4,eloquence:0},wage:0,traits:['robuste']});S.people.push(p);return 'Talos attend ses ordres. Affecte-le à un atelier.';}},
+      {l:'Le vendre au temple (60 d)',f:()=>{S.money+=60;return 'Les prêtres en font un oracle. Il prédit surtout la météo.';}}]},
+];
+function loseStock(r){for(const k of GK)S.stock[k]*=1-r;}
+function fireEvent(){
+  const pool=EV.filter(e=>(!e.pack||S.perks[e.pack])&&(e.rep?(!S.seen[e.id]||S.day-S.seen[e.id]>540):!S.seen[e.id])&&(!e.c||e.c()));
+  if(!pool.length)return;
+  const e=pick(pool);S.seen[e.id]=S.day;
+  const x=e.ctx?e.ctx():null;if(e.ctx&&x==null)return;
+  modal({kick:e.kick||'Événement',title:e.title,body:`<p>${esc(e.t(x))}</p>`,
+    choices:e.ch.map(c=>({label:c.l,hint:c.h,dis:c.r&&!c.r(x),fn:()=>{const r=c.f?c.f(x):'';if(r){log(`${e.title} — ${r}`);return r;}log(`${e.title} — ${c.l}.`);}}))});
+}
+
+/* ================= Actions du joueur ================= */
+function setJob(p,j){
+  if(p.prison>S.day)return;
+  if(j&&j.t==='int'){const cur=intendant();if(cur&&cur!==p)cur.job=null;}
+  if(j&&j.t==='bld'){const b=bById(j.b);if(!b||workers(b).filter(w=>w!==p).length>=BLD[b.t].slots)return;}
+  p.job=j;
+}
+function jobLabel(p){
+  if(p.prison>S.day)return 'En prison';
+  const j=p.job;if(!j)return age(p)<6&&p.kind==='family'?'Joue dans la cour':'Sans activité';
+  if(j.t==='occ')return OCC[j.k].n;
+  if(j.t==='bld'){const b=bById(j.b);return b?bName(b):'—';}
+  if(j.t==='int')return 'Intendant';
+  if(j.t==='edu')return `Étudie : ${SK[j.k]}`;
+  return '—';
+}
+function jobPlace(p){
+  const j=p&&p.job;if(!j)return 'maison';
+  if(p.prison>S.day)return 'forum';
+  if(j.t==='occ')return OCC[j.k].place;
+  if(j.t==='bld'){const b=bById(j.b);return b?BLD[b.t].place:'maison';}
+  if(j.t==='edu')return 'temple';
+  return 'maison';
+}
+function roleName(p){
+  if(p.kind==='staff')return p.pro?'Intendant engagé':'Employé';
+  return {head:'Chef de famille',spouse:G(p,'Époux','Épouse'),child:G(p,'Fils','Fille'),sibling:G(p,'Frère','Sœur'),elder:G(p,'Aïeul','Aïeule'),adopted:G(p,'Fils adoptif','Fille adoptive')}[p.role]||'';
+}
+function openAssign(pid){
+  const p=byId(pid);if(!p)return;const a=age(p);const opts=[];
+  if(p.prison>S.day){modal({kick:p.name,title:'En prison',body:`<p>${esc(p.name)} sort le ${dateStr(p.prison,true)}.</p>`,choices:[{label:'Fermer'}]});return;}
+  if(p.kind==='family'){
+    for(const [k,o] of Object.entries(OCC)){const ok=a>=o.min&&(!o.req||o.req(p));
+      opts.push({label:o.n,hint:`${PLACES[o.place].n} · ${o.d}${ok?` ≈ ${f1(estPay(k,p))} d/jour`:` Requiert ${a<o.min?o.min+' ans':o.reqT}.`}`,dis:!ok,on:p.job&&p.job.t==='occ'&&p.job.k===k,fn:()=>setJob(p,{t:'occ',k})});}
+    if(a>=6&&a<16)for(const k of SKK)opts.push({label:`Étudier : ${SK[k]}`,hint:'Précepteur au temple · 0,6 d/jour · apprend vite',on:p.job&&p.job.t==='edu'&&p.job.k===k,fn:()=>setJob(p,{t:'edu',k})});
+  }
+  if(p.kind==='staff'||a>=12)for(const b of S.buildings){const n=workers(b).filter(w=>w!==p).length;if(BLD[b.t].slots>n)opts.push({label:`Poste : ${bName(b)}`,hint:`${n}/${BLD[b.t].slots} occupés · ${b.t==='etal'?'Négoce':'Artisanat'} ${b.t==='etal'?p.sk.negoce:p.sk.artisanat}`,on:p.job&&p.job.t==='bld'&&p.job.b===b.id,fn:()=>setJob(p,{t:'bld',b:b.id})});}
+  if(p.kind==='staff'||a>=16){const it=intendant();opts.push({label:'Intendant',hint:it&&it!==p?`Remplace ${it.name}. Automatise ventes, achats et embauche ; débloque ×30.`:'Automatise ventes, achats et embauche ; débloque ×30.',on:it===p,fn:()=>setJob(p,{t:'int'})});}
+  opts.push({label:p.kind==='staff'?'Sans affectation':'Ne rien faire',fn:()=>setJob(p,null)});
+  if(p.kind==='staff')opts.push({label:`Renvoyer ${p.name}`,hint:`Économise ${f1(p.wage)} d/jour`,fn:()=>{p.alive=false;p.job=null;log(`${p.name} quitte ton service.`);}});
+  opts.push({label:'Annuler'});
+  modal({kick:`${roleName(p)} · ${Math.floor(a)} ans`,title:`Activité de ${p.name}`,body:`<p class="muted">Actuellement : ${esc(jobLabel(p))}.</p>`,choices:opts,close:true});
+}
+function estPay(k,p){const o=OCC[k];if(k==='chaparder')return 3.25;if(k==='mendier')return 1+0.1*p.sk.eloquence;return o.pay(p);}
+function openSlot(bid){
+  const b=bById(bid);if(!b)return;
+  const key=b.t==='etal'?'negoce':'artisanat';
+  const c=alive().filter(p=>(p.kind==='staff'||age(p)>=12)&&p.prison<=S.day&&!(p.job&&p.job.t==='bld'&&p.job.b===b.id)).sort((x,y)=>y.sk[key]-x.sk[key]);
+  modal({kick:bName(b),title:'Affecter quelqu’un',body:c.length?`<p class="muted">La famille travaille sans salaire. Les employés s’embauchent au port.</p>`:`<p>Personne de disponible. Embauche des ouvriers au port.</p>`,
+    choices:[...c.map(p=>({label:`${p.name} · ${SK[key]} ${p.sk[key]}`,hint:`${roleName(p)} · actuellement : ${jobLabel(p)}`,fn:()=>setJob(p,{t:'bld',b:b.id})})),{label:'Annuler'}],close:true});
+}
+const ACT={
+  speed(v){v=+v;if(v===30&&!can30())return;if(v===0){if(S.speed>0)S.prevSpeed=S.speed;}S.speed=v;},
+  loc(v){UI.loc=v;UI.tab='lieu';},
+  tab(v){UI.tab=v;},
+  occ(k){setJob(H(),{t:'occ',k});},
+  buy(v){const [k,q]=v.split(':');buyGood(k,+q);},
+  sell(v){const [k,q]=v.split(':');sellGood(k,q==='all'?99999:+q,grossRate());},
+  build(v){
+    const [t,g]=v.split(':');let c;
+    if(t==='atelier'){if(countB('atelier')>=BLD.atelier.max)return;c=atelierCost(g);}else{if(countB(t)>=BLD[t].max)return;c=BLD[t].cost(countB(t));}
+    if(S.money<c)return;S.money-=c;S.seq++;const b={id:S.seq,t,g:g||null,acc:0};S.buildings.push(b);log(`Construction : ${bName(b)} (${f0(c)} deniers). Affecte-y quelqu’un.`,'gold');
+  },
+  slot(v){openSlot(+v);},
+  person(v){openAssign(+v);},
+  unassign(v){const p=byId(+v);if(p)p.job=null;},
+  hire(v){if(S.money<0)return;const p=hire(+v);if(p)log(`${p.name} entre à ton service (${f1(p.wage)} d/jour).`);},
+  repool(){if(S.money<5)return;S.money-=5;refreshPool(true);},
+  hireInt(){const p=mkPerson({name:'Eumène',g:'m',kind:'staff',role:'staff',pro:true,born:S.day-45*DPY,sk:{negoce:3,artisanat:0,eloquence:1},wage:2.5});S.people.push(p);setJob(p,{t:'int'});log('Eumène, intendant de métier, entre à ton service.','gold');},
+  icfg(v){const c=S.icfg;const [k,d]=v.split(':');if(d==='t')c[k]=!c[k];else c[k]=clamp(c[k]+(+d),k==='reserve'?0:40,k==='reserve'?5000:250);},
+  house(){const n=HOUSES[S.house+1];if(!n||S.money<n.cost||(n.cit&&!S.citizen))return;S.money-=n.cost;S.house++;addRep(n.rep);log(`La famille s’installe dans une ${n.n.toLowerCase()} (+${n.rep} réputation).`,'gold');},
+  exp(v){v=+v;if(S.money<v||S.expeditions.length>=maxExp()||age(H())<14)return;S.money-=v;const e={amt:v,start:S.day,end:S.day+ri(70,140),dest:pick(DESTS)};S.expeditions.push(e);log(`Un navire part pour ${e.dest} avec ${f0(v)} deniers de marchandises.`);},
+  offer(v){const n=+v;for(let i=0;i<n;i++){const c=offerCost();if(S.money<c)break;S.money-=c;addRep(H().traits.includes('pieux')?1.5:1);}},
+  heal(){const c=healCost();if(S.money<c||S.day-S.healDay<20)return;S.money-=c;S.healDay=S.day;for(const p of family())if(p.health<90)p.health=clamp(p.health+20,0,100);log('Le médecin grec soigne la famille.','good');},
+  marry(v){const c=S.cands[+v];if(!c||!canMarry(c).ok)return;S.money-=20;marry(c);},
+  recands(){if(S.money<3)return;S.money-=3;genCands();},
+  guild(){if(!canGuild().ok)return;S.money-=150;S.guild=true;addRep(3);log('Tu entres dans la Corporation des marchands.','gold');},
+  citizen(){if(!canCitizen().ok)return;S.money-=250;S.citizen=true;addRep(3);log(`La maison ${S.dynasty} obtient la citoyenneté de Thalyra.`,'gold');},
+  banquet(){const c=banquetCost();if(S.money<c||S.house<1||S.day-S.banquetDay<45)return;S.money-=c;S.banquetDay=S.day;addRep(5);gainXP(H(),'eloquence',20);log('Ton banquet fait parler tout le forum (+5 réputation).','good');},
+  distrib(){if(S.stock.ble<10)return;S.stock.ble-=10;addRep(3);log('Tu distribues 10 modius de blé au peuple (+3 réputation).','good');},
+  adopt(){if(!canAdopt().ok)return;S.money-=200;const g=Math.random()<0.5?'m':'f';const p=mkPerson({name:pick(NAMES[g]),g,role:'adopted',born:S.day-ri(16,20)*DPY,sk:{negoce:ri(1,4),artisanat:ri(0,3),eloquence:ri(1,4)},traits:rollTraits()});S.people.push(p);log(`${p.name} est adopté${G(p,'','e')} et prend le nom ${S.dynasty}.`,'gold');},
+  declare(){if(!canDeclare().ok)return;S.money-=300;S.cand={camp:0,bribe:0};log(`${H().name} se déclare candidat${G(H(),'','e')} à l’édilité.`,'gold');},
+  campaign(){if(!S.cand||S.money<100||S.cand.camp>=20)return;S.money-=100;S.cand.camp+=4;},
+  bribe(){if(!S.cand||S.money<200||S.cand.bribe>0)return;S.money-=200;if(Math.random()<0.2){S.cand=null;addRep(-15);log('Scandale ! Ton achat de voix est découvert. Candidature annulée, −15 réputation.','bad');modal({kick:'Forum',title:'Scandale',body:'<p>Un électeur acheté a parlé. Ta candidature est annulée et la ville ne parle que de ça.</p>',choices:[{label:'Aïe'}]});}else S.cand.bribe=10;},
+  confirmEnd(){UI.confirmEnd=true;},
+  cancelEnd(){UI.confirmEnd=false;},
+  endRun(){UI.confirmEnd=false;endRun(S.victory?'Ta dynastie entre dans la légende de Thalyra.':'Tu as choisi de clore la lignée.');},
+  title(){openTitle();},
+  mc(v){modalChoice(+v);},
+};
+const CHARGES=[
+  {k:'garde',n:'Spiculus, garde du corps',cost:1.5,d:'Éloigne les voyous de Crassos.',b:'Le congédier',end:()=>'Spiculus s’en va, vexé, avec son unique bras.'},
+  {k:'chats',n:'Les quarante chats de l’oncle',cost:0.5,d:'Plus de rats dans les réserves.',b:'Les donner au temple',end:()=>{addRep(1);return 'Le temple de Bastet les accueille avec joie.';}},
+  {k:'oie',n:'L’oie sacrée',cost:0.3,d:'Elle mange comme quatre.',b:'La rendre au temple',end:()=>{addRep(-4);return 'Les prêtresses la reprennent en soupirant (−4 réputation).';}},
+];
+ACT.charge=function(k){const c=CHARGES.find(x=>x.k===k);if(!c||!S.flags[k])return;S.flags[k]=false;log(`${c.n} : ${c.end()}`);};
+const can30=()=>S.perks.compta||!!intendant();
+const maxExp=()=>2+countB('entrepot');
+const atelierCost=g=>Math.round(RECIPES[g].cost*Math.pow(1.25,countB('atelier')));
+const offerCost=()=>Math.round(5+Math.max(0,S.rep)*0.6+Math.max(0,S.rep-50)*2);
+const healCost=()=>Math.max(8,8*family().filter(p=>p.health<90).length);
+const banquetCost=()=>Math.round(40+Math.max(0,S.rep)*2);
+function R(ok,t){return {ok,t};}
+function all(list){return {ok:list.every(r=>r.ok),list};}
+const canGuild=()=>all([R(S.rep>=30,'Réputation 30'),R(countB('etal')>0,'Un étal'),R(S.money>=150,'150 d')]);
+const canCitizen=()=>all([R(S.rep>=20,'Réputation 20'),R(age(H())>=14,'14 ans'),R(S.money>=250,'250 d')]);
+const canAdopt=()=>all([R(S.citizen,'Citoyen'),R(S.rep>=30,'Réputation 30'),R(age(H())>=30,'30 ans'),R(S.money>=200,'200 d')]);
+const canDeclare=()=>all([R(S.citizen,'Citoyen'),R(age(H())>=30,'30 ans'),R(S.rep>=50,'Réputation 50'),R(S.money>=300,'300 d'),R(!S.magistratId||S.magistratId!==S.headId,'Pas déjà édile')]);
+function canMarry(c){return all([R(age(H())>=16,'16 ans'),R(!SP(),'Célibataire'),R(S.rep>=c.rep,`Réputation ${c.rep}`),R(S.house>=c.house,c.house?'Une vraie maison':'—'),R(!c.cit||S.citizen,'Citoyen'),R(S.money>=20,'20 d de cérémonie')]);}
+
+/* ================= Modales ================= */
+const Q=[];let modalOpen=false,cur=null;
+function modal(m){Q.push(m);if(!modalOpen)showNext();}
+function showNext(){
+  const m=Q.shift();const ov=$('#modal');
+  if(!m){modalOpen=false;cur=null;ov.hidden=true;dirty=true;return;}
+  modalOpen=true;cur=m;ov.hidden=false;
+  const d=$('#dlg');d.className='dlg'+(m.wide?' wide':'');
+  d.innerHTML=`${m.kick?`<div class="kick">${esc(m.kick)}</div>`:''}<h2 class="${m.hero?'hero':''}">${esc(m.title)}</h2>${m.body||''}<div class="choices">${(m.choices||[{label:'Fermer'}]).map((c,i)=>`<button class="choice${c.pri||c.on?' pri':''}" data-a="mc" data-v="${i}" ${c.dis?'disabled':''}><b>${esc(c.label)}${c.on?' · en cours':''}</b>${c.hint?`<small>${esc(c.hint)}</small>`:''}</button>`).join('')}</div>`;
+  d.scrollTop=0;
+  const first=d.querySelector('.choice:not(:disabled)');if(first&&!m.noFocus)first.focus({preventScroll:true});
+}
+function modalChoice(i){
+  if(!cur)return;const c=(cur.choices||[{label:'Fermer'}])[i];if(!c||c.dis)return;
+  const title=cur.title;cur=null;
+  const r=c.fn?c.fn():undefined;
+  if(typeof r==='string'&&r)Q.unshift({kick:'Conséquence',title,body:`<p>${esc(r)}</p>`,choices:[{label:'Continuer'}]});
+  showNext();
+  if(!modalOpen&&S&&!S.over&&!S.demo&&UI.resume){S.speed=UI.resume;UI.resume=0;}
+  save();
+}
+
+/* ================= Écran titre, boutique ================= */
+function openTitle(){
+  Q.length=0;
+  const sv=loadSave();
+  const origins=Object.entries(ORIGINS).filter(([k])=>k==='orphelin'||META.unlocked[k]);
+  modal({kick:'Un jeu de dynastie uchronique',title:'La Lignée',hero:true,wide:true,noFocus:true,
+    body:`<p>Thalyra, cité portuaire, an 412 après la Fondation. Un enfant seul, sans un denier, sur les quais. Un jour dure une seconde. Fais de cet enfant le fondateur d’une Maison qui dominera la cité.</p>
+    <div class="form">
+      <label class="field">Nom de la dynastie<input id="fDyn" maxlength="18" value="${esc(pick(DYN))}"></label>
+      <label class="field">Prénom<input id="fName" maxlength="18" value="${esc(pick(NAMES.m))}"></label>
+      <label class="field">Tu incarnes<select id="fG"><option value="m">un garçon</option><option value="f">une fille</option></select></label>
+      <label class="field">Origine<select id="fO">${origins.map(([k,o])=>`<option value="${k}">${esc(o.n)}</option>`).join('')}</select></label>
+    </div>
+    <p class="note">Héritage disponible : <b class="gold">${META.points} points</b>${META.runs.length?` · ${META.runs.length} lignée${META.runs.length>1?'s':''} passée${META.runs.length>1?'s':''}`:''}.</p>`,
+    choices:[
+      ...(sv?[{label:`Reprendre la maison ${sv.dynasty}`,hint:`Génération ${sv.gen} · an ${sv.year0+Math.floor(sv.day/DPY)}`,pri:true,fn:()=>{S=sv;UI.loc=jobPlace(H());S.speed=0;UI.resume=S.prevSpeed||7;log('Partie reprise.');}}]:[]),
+      {label:'Fonder la lignée',pri:!sv,hint:sv?'Remplace la partie en cours':'',fn:startNew},
+      {label:`Dépenser l’Héritage (${META.points} pts)`,fn:()=>openShop(false)},
+    ]});
+  // la saisie du prénom suit le genre choisi
+  const sel=$('#fG'),nm=$('#fName');
+  if(sel)sel.addEventListener('change',()=>{nm.value=pick(NAMES[sel.value]);});
+}
+function startNew(){
+  const dyn=($('#fDyn')?.value||'').trim()||pick(DYN);
+  const g=$('#fG')?.value||'m';
+  const name=($('#fName')?.value||'').trim()||pick(NAMES[g]);
+  const origin=$('#fO')?.value||'orphelin';
+  clearSave();
+  makeState({dynasty:dyn,name,g,origin});
+  const h=H();const o=ORIGINS[origin];
+  log(`Naissance de la lignée ${dyn}. ${h.name} a ${o.age} ans et ${f0(S.money)} deniers.`,'gold');
+  UI.loc=jobPlace(h);UI.tab='lieu';UI.resume=7;
+  const intro={orphelin:`Le port sent le poisson et la poix. Tu as 8 ans, 2 deniers et un nom que personne ne connaît encore : ${dyn}. Ton père est parti en mer et n’est jamais revenu. Il est temps de manger.`,
+    o_pecheur:`Ton père pêche le thon et boit le reste. Tu as 10 ans, 12 deniers et une idée : ne jamais finir pêcheur.`,
+    o_affranchi:`Ton ancien maître t’a affranchi${G(h,'','e')} par testament, avec un tour de potier et une recommandation douteuse. Tu as 14 ans.`,
+    o_senateur:`Ton père était sénateur. Il est mort ruiné, en laissant un nom, une toge, la citoyenneté et 60 deniers de dettes. Tu as 16 ans.`}[origin];
+  const occs=Object.entries(OCC).filter(([k,o])=>k!=='repos'&&age(h)>=o.min&&(!o.req||o.req(h)));
+  modal({kick:`An ${S.year0} · génération 1`,title:`${h.name} ${dyn}`,body:`<p>${esc(intro)}</p><p><b>Premier choix : comment gagner ton pain ?</b> Tu pourras changer d’activité à tout moment en cliquant sur un lieu de la carte.</p>`,
+    choices:occs.map(([k,o])=>({label:o.n,hint:`${PLACES[o.place].n} · ${o.d} ≈ ${f1(estPay(k,h))} d/jour`,fn:()=>{setJob(h,{t:'occ',k});UI.loc=o.place;}}))});
+  save();
+}
+function openShop(fromEnd){
+  modal({kick:'Héritage',title:`${META.points} points à dépenser`,wide:true,
+    body:`<p class="muted">Ce que tu achètes ici s’applique à toutes les lignées suivantes. Les origines se choisissent au début de chaque partie.</p><div class="shop">${UNLOCKS.map((u,i)=>{const own=!!META.unlocked[u.k];return `<div class="row"><div><div class="row-h">${esc(u.n)} <span class="chip t">${u.type}</span></div><div class="row-d">${esc(u.d)}</div></div><div class="row-a">${own?'<span class="good"><b>Acquis</b></span>':`<button class="btn ${META.points>=u.cost?'pri':''}" data-a="shopbuy" data-v="${i}" ${META.points>=u.cost?'':'disabled'}>${u.cost} pts</button>`}</div></div>`;}).join('')}</div>`,
+    choices:[{label:'Retour',pri:true,fn:()=>openTitle()}]});
+}
+ACT.shopbuy=function(v){const u=UNLOCKS[+v];if(!u||META.unlocked[u.k]||META.points<u.cost)return;META.points-=u.cost;META.unlocked[u.k]=true;saveMeta();cur=null;Q.length=0;modalOpen=false;openShop();};
+
+/* ================= Rendu ================= */
+const UI={tab:'lieu',loc:'maison',resume:0,confirmEnd:false};
+let dirty=true,lastRender=0,lastPanel='',hold=false;
+function btn(label,a,v,o){o=o||{};return `<button class="btn${o.pri?' pri':''}${o.sm?' sm':''}${o.ghost?' ghost':''}${o.on?' on':''}" data-a="${a}" data-v="${v??''}"${o.dis?' disabled':''}${o.title?` title="${esc(o.title)}"`:''}>${label}</button>`;}
+function row(t,d,a,extra){return `<div class="row"><div><div class="row-h">${t}</div>${d?`<div class="row-d">${d}</div>`:''}${extra||''}</div><div class="row-a">${a||''}</div></div>`;}
+function sec(t,c){return `<section class="sec"><h3>${t}</h3>${c}</section>`;}
+function reqs(r){return `<div class="reqs">${r.list.map(x=>`<span class="req ${x.ok?'ok':'no'}">${x.ok?'✓':'✗'} ${x.t}</span>`).join('')}</div>`;}
+function spark(arr){if(arr.length<2)return '';const mn=Math.min(...arr),mx=Math.max(...arr),r=mx-mn||1;const pts=arr.map((v,i)=>`${(i/(arr.length-1)*52+1).toFixed(1)},${(16-(v-mn)/r*14).toFixed(1)}`).join(' ');return `<svg class="spark" viewBox="0 0 54 18" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>`;}
+function lvl(n){let s='<div class="lvl">';for(let i=0;i<10;i++)s+=`<i class="${i<n?'f':''}"></i>`;return s+'</div>';}
+
+function occSection(place){
+  const h=H();const list=Object.entries(OCC).filter(([k,o])=>o.place===place);
+  if(!list.length)return '';
+  return sec(`Travailler ici · ${esc(h.name)}`,list.map(([k,o])=>{
+    const okA=age(h)>=o.min,okR=!o.req||o.req(h);const on=h.job&&h.job.t==='occ'&&h.job.k===k;
+    const why=!okA?`Dès ${o.min} ans`:!okR?`Requiert ${o.reqT}`:'';
+    return row(o.n,`${o.d}${okA&&okR?` <span class="num">≈ ${f1(estPay(k,h))} d/j</span>`:''}`,on?'<span class="good"><b>En cours</b></span>':btn('Y aller','occ',k,{dis:!okA||!okR||h.prison>S.day,title:why}),why?`<div class="reqs"><span class="req no">✗ ${why}</span></div>`:'');
+  }).join(''));
+}
+function slotsHTML(b){
+  const ws=workers(b);let s='<div class="slots">';
+  for(const w of ws)s+=`<span class="slot">${esc(w.name)}${w.id===S.headId?' (toi)':''} · ${b.t==='etal'?'Nég.':'Art.'} ${b.t==='etal'?w.sk.negoce:w.sk.artisanat}<button data-a="unassign" data-v="${w.id}" aria-label="Retirer ${esc(w.name)}">×</button></span>`;
+  for(let i=ws.length;i<BLD[b.t].slots;i++)s+=`<button class="slotadd" data-a="slot" data-v="${b.id}">+ Affecter</button>`;
+  return s+'</div>';
+}
+function pMaison(){
+  const h=H();let s='';
+  const hc=HOUSES[S.house],nx=HOUSES[S.house+1];
+  let houseR=nx?all([R(S.money>=nx.cost,`${nx.cost} d`),...(nx.cit?[R(S.citizen,'Citoyen')]:[])]):null;
+  s+=sec('Ton logis',row(hc.n,`${hc.d} Stockage : <span class="num">${f0(stockTotal())} / ${cap()}</span>.${hc.up?` Entretien ${f1(hc.up)} d/j.`:''}`,'')+
+    (nx?row(`Passer à : ${nx.n}`,`${nx.d} Stockage ${nx.cap}, +${nx.rep} réputation, entretien ${f1(nx.up)} d/j.`,btn(`${nx.cost} d`,'house','',{pri:houseR.ok,dis:!houseR.ok}),reqs(houseR)):''));
+  s+=occSection('maison');
+  const it=intendant();
+  if(it){const c=S.icfg;
+    s+=sec('Intendance',row(`${esc(it.name)}, intendant`,`Négoce ${it.sk.negoce} · revend au grossiste à ${Math.round(grossRate()*100)} % du cours.${it.pro?` Salaire ${f1(staffWage(it))} d/j.`:''}`,btn('Changer','person',it.id,{sm:true}))+
+      row('Vendre quand le cours dépasse',`<span class="num">${c.sell} %</span> du prix habituel`,`<div class="toggle">${btn('−','icfg','sell:-5',{sm:true})}${btn('+','icfg','sell:5',{sm:true})}${btn(c.autoSell?'Activé':'Coupé','icfg','autoSell:t',{sm:true,on:c.autoSell})}</div>`)+
+      row('Vider le stock quand il déborde','Vend le plus rentable quand les réserves sont pleines à 90 %.',btn(c.dump?'Activé':'Coupé','icfg','dump:t',{sm:true,on:c.dump}))+
+      row('Acheter quand le cours tombe sous',`<span class="num">${c.buy} %</span> du prix habituel, en gardant <span class="num">${c.reserve}</span> d de réserve`,`<div class="toggle">${btn('−','icfg','buy:-5',{sm:true})}${btn('+','icfg','buy:5',{sm:true})}${btn(c.autoBuy?'Activé':'Coupé','icfg','autoBuy:t',{sm:true,on:c.autoBuy})}</div>`)+
+      row('Réserve de trésorerie','L’intendant ne dépense pas en dessous.',`<div class="toggle">${btn('−50','icfg','reserve:-50',{sm:true})}${btn('+50','icfg','reserve:50',{sm:true})}</div>`)+
+      row('Pourvoir les postes vacants','Embauche au port pour tes ateliers et étals.',btn(c.autoHire?'Activé':'Coupé','icfg','autoHire:t',{sm:true,on:c.autoHire})));
+  }else{
+    s+=sec('Intendance',row('Aucun intendant','Un intendant vend, achète et embauche selon tes règles. Il débloque la vitesse ×30.',btn(`Engager · ${S.perks.compta?'1,25':'2,5'} d/j`,'hireInt','',{pri:S.ms.etal}))+`<p class="note">Ou nomme un membre de ta famille de 16 ans ou plus depuis l’onglet Famille.</p>`);
+  }
+  const ch=CHARGES.filter(c=>S.flags[c.k]);
+  if(ch.length)s+=sec('Charges de la maison',ch.map(c=>row(c.n,`${f1(c.cost)} d/jour. ${c.d}`,btn(c.b,'charge',c.k,{sm:true,ghost:true}))).join(''));
+  s+=sec('Réserves',`<div>${GK.map(k=>`<span class="chip">${GOODS[k].n} <b class="num">${f0(S.stock[k])}</b></span>`).join('')}</div><p class="note">Coût de la vie : <b class="num">${f1(dailyCost())}</b> d/jour (nourriture au cours du blé, salaires, entretien).</p>`);
+  return s;
+}
+function pMarche(){
+  let s='';const gr=grossRate();
+  s+=sec('Cours du jour',`<div class="tablewrap"><table class="mkt"><thead><tr><th>Marchandise</th><th>Cours</th><th></th><th>Stock</th><th style="text-align:right">Acheter · Vendre</th></tr></thead><tbody>${GK.map(k=>{
+    const g=GOODS[k],p=S.prices[k],r=p/g.base;const cls=r>1.15?'good':r<0.85?'bad':'';
+    return `<tr><td><b>${g.n}</b><span class="u">${g.u} · habituel ${g.base}</span></td><td class="${cls}"><b>${f1(p)}</b></td><td>${spark(S.hist[k])}</td><td>${f0(S.stock[k])}</td><td class="acts">${btn('+1','buy',k+':1',{sm:true,dis:S.money<buyPrice(k)||stockTotal()>cap()-1})}${btn('+10','buy',k+':10',{sm:true,dis:S.money<buyPrice(k)*10||stockTotal()>cap()-10})}${btn('−1','sell',k+':1',{sm:true,ghost:true,dis:S.stock[k]<1})}${btn('Tout','sell',k+':all',{sm:true,ghost:true,dis:S.stock[k]<1})}</td></tr>`;}).join('')}</tbody></table></div>
+    <p class="note">Tu achètes à 106 % du cours. Les grossistes te rachètent à ${Math.round(gr*100)} %. Un étal vend lui-même autour de ${Math.round(etalMarkup({sk:{negoce:H().sk.negoce}})*100)} %, en commençant par la marchandise la plus chère du moment.</p>`);
+  const etals=S.buildings.filter(b=>b.t==='etal');const n=etals.length;
+  s+=sec('Tes étals',(etals.length?etals.map((b,i)=>{const w=workers(b)[0];return row(`Étal n° ${i+1}`,w?`Vend environ ${f1(etalRate(w))} unité/jour à ${Math.round(etalMarkup(w)*100)} % du cours.`:'<span class="bad">Personne pour le tenir.</span>','',slotsHTML(b));}).join(''):'<p class="note">Un étal vend ton stock sans passer par les grossistes. Mets-y quelqu’un qui sait vendre : toi, au début.</p>')+
+    (n<BLD.etal.max?row(n?'Ouvrir un étal de plus':'Ouvrir un étal','1 vendeur. Le Négoce du vendeur fait le prix et le débit.',btn(`${BLD.etal.cost(n)} d`,'build','etal',{pri:!n,dis:S.money<BLD.etal.cost(n)})):''));
+  const gq=canGuild();
+  s+=sec('Corporation des marchands',S.guild?row('Membre de la corporation','+5 % sur toutes tes ventes.',''):row('Entrer dans la corporation','+5 % sur toutes tes ventes, +3 réputation.',btn('150 d','guild','',{dis:!gq.ok}),reqs(gq)));
+  s+=occSection('marche');
+  return s;
+}
+function pAteliers(){
+  let s='';const ats=S.buildings.filter(b=>b.t==='atelier');
+  s+=sec('Tes ateliers',ats.length?ats.map(b=>{const ws=workers(b);const u=ws.reduce((a,w)=>a+prodRate(w,b.g),0);const g=GOODS[b.g];
+    return row(bName(b),ws.length?`<span class="num">${f1(u)}</span> ${g.u}/jour · valeur ≈ <span class="num">${f1(u*S.prices[b.g])}</span> d${RECIPES[b.g].input?` · matières ${f1(u*RECIPES[b.g].input)} d`:''}`:'<span class="bad">À l’arrêt : affecte des ouvriers.</span>','',slotsHTML(b));}).join(''):'<p class="note">Un atelier fabrique une marchandise. Plus tes ouvriers ont d’Artisanat, plus il produit. Ton étal ou ton intendant écoulent la production.</p>');
+  if(ats.length<BLD.atelier.max)s+=sec('Construire',Object.entries(RECIPES).map(([k,r])=>{const c=atelierCost(k);const g=GOODS[k];return row(r.n,`Produit : ${g.n.toLowerCase()} (habituel ${g.base} d)${r.input?`, matières ${f1(r.input)} d par ${g.u}`:', sans matière première'}. 3 postes.`,btn(`${c} d`,'build','atelier:'+k,{dis:S.money<c,pri:!ats.length&&k==='poterie'}));}).join(''));
+  s+=occSection('ateliers');
+  return s;
+}
+function pPort(){
+  let s='';refreshPool();
+  s+=occSection('port');
+  s+=sec('Embauche',S.pool.map((c,i)=>row(`${esc(c.name)} · ${f1(c.wage)} d/j`,`Négoce ${c.sk.negoce} · Artisanat ${c.sk.artisanat} · Éloquence ${c.sk.eloquence}${c.traits.length?' · '+c.traits.map(t=>TRAITS[t].n).join(', '):''}`,btn('Embaucher','hire',i,{dis:S.money<0}))).join('')+
+    row('Autres candidats','Nouveaux candidats chaque mois, ou tout de suite contre 5 d au crieur.',btn('5 d','repool','',{sm:true,ghost:true,dis:S.money<5}))+
+    (staff().length?`<div>${staff().map(p=>`<button class="chip" data-a="person" data-v="${p.id}" style="cursor:pointer">${esc(p.name)} · ${esc(jobLabel(p))}</button>`).join('')}</div><p class="note">Clique sur un employé pour l’affecter ou le renvoyer. Les employés impayés partent.</p>`:''));
+  const ok=age(H())>=14;
+  s+=sec('Expéditions',`<p class="note">Arme une part de navire. Retour en 2 à 5 mois. Environ 1 navire sur 5 coule ; les autres rapportent de ×1,3 à ×2,5, parfois bien plus. Le Négoce du chef aide.</p>`+
+    (S.expeditions.length?S.expeditions.map(e=>{const pr=(S.day-e.start)/(e.end-e.start);return `<div class="meter"><span>${esc(e.dest)} · ${f0(e.amt)} d</span><span class="bar2"><i style="width:${Math.round(pr*100)}%"></i></span></div>`;}).join(''):'')+
+    (S.expeditions.length<maxExp()?row('Armer un navire',ok?`${S.expeditions.length}/${maxExp()} navires en mer.`:'Dès 14 ans.',[50,150,400].map(v=>btn(`${v} d`,'exp',v,{dis:!ok||S.money<v})).join('')):`<p class="note">${maxExp()} navires en mer : c’est le maximum (un entrepôt de plus en permet un autre).</p>`));
+  const ne=countB('entrepot');
+  s+=sec('Entrepôts',row(`Entrepôts : ${ne}`,'+100 places de stock chacun, protège des inondations, +1 navire en mer.',ne<BLD.entrepot.max?btn(`${BLD.entrepot.cost(ne)} d`,'build','entrepot',{dis:S.money<BLD.entrepot.cost(ne)}):'<span class="muted">Maximum</span>'));
+  return s;
+}
+function pTemple(){
+  let s='';const h=H();
+  s+=occSection('temple');
+  const oc=offerCost();
+  s+=sec('Offrandes',row('Offrir aux dieux',`${oc} d pour +${h.traits.includes('pieux')?'1,5':'1'} réputation. Le prix monte avec ta réputation.`,btn(`${oc} d`,'offer',1,{dis:S.money<oc})+btn('×5','offer',5,{dis:S.money<oc*5})));
+  const hc=healCost(),cd=20-(S.day-S.healDay);
+  s+=sec('Médecin grec',row('Soigner la famille',cd>0?`Le médecin repasse dans ${cd} jours.`:'+20 santé pour chaque membre fatigué ou malade.',btn(`${hc} d`,'heal','',{dis:S.money<hc||cd>0})));
+  if(SP())s+=sec('Mariage',row(`Marié${G(h,'','e')} à ${esc(SP().name)}`,'Les enfants viennent avec le temps.',''));
+  else if(age(h)<16)s+=sec('Mariage',`<p class="note">Les prêtresses arrangent les mariages à partir de 16 ans. Encore ${Math.ceil(16-age(h))} an(s).</p>`);
+  else{
+    if(!S.cands.length||S.day-S.candsDay>120)genCands();
+    s+=sec('Mariage',S.cands.map((c,i)=>{const r=canMarry(c);return row(`${esc(c.name)}, ${c.age} ans <span class="chip">${c.tier}</span>`,`${G(c,'Fils','Fille')} ${esc(c.fam)} · dot ${f0(c.dot)} d${c.gain?` · +${c.gain} réputation`:''}<br>Négoce ${c.sk.negoce} · Artisanat ${c.sk.artisanat} · Éloquence ${c.sk.eloquence}${c.traits.length?' · '+c.traits.map(t=>TRAITS[t].n).join(', '):''}`,btn('Épouser','marry',i,{dis:!r.ok,pri:r.ok}),reqs(r));}).join('')+row('Autres partis','Les prêtresses présentent d’autres familles contre une petite offrande.',btn('3 d','recands','',{sm:true,ghost:true,dis:S.money<3})));
+  }
+  return s;
+}
+function pForum(){
+  let s='';const h=H();
+  s+=occSection('forum');
+  const cq=canCitizen();
+  s+=sec('Citoyenneté',S.citizen?row('Citoyens de Thalyra','Ta maison vote, plaide et peut briguer les magistratures.',''):row('Acheter la citoyenneté','Indispensable pour la Domus, les mariages nobles et les élections.',btn('250 d','citizen','',{dis:!cq.ok,pri:cq.ok}),reqs(cq)));
+  const bc=banquetCost(),bcd=45-(S.day-S.banquetDay);
+  s+=sec('Prestige',row('Offrir un banquet',S.house<1?'Il faut une vraie maison pour recevoir.':bcd>0?`Prochain banquet possible dans ${bcd} jours.`:'+5 réputation, un peu d’Éloquence.',btn(`${bc} d`,'banquet','',{dis:S.money<bc||S.house<1||bcd>0}))+
+    row('Distribuer du blé au peuple','10 modius de ton stock pour +3 réputation.',btn('10 modius','distrib','',{dis:S.stock.ble<10})));
+  if(!heirs().length){const aq=canAdopt();s+=sec('Adoption',row('Adopter un héritier','À la romaine : un jeune adulte prend ton nom et assure la suite.',btn('200 d','adopt','',{dis:!aq.ok}),reqs(aq)));}
+  const yDay=doy(S.day);const until=(ELECT_DOY-yDay+DPY)%DPY||DPY;
+  const me=myScore();const rv=S.rival.power;
+  let el=`<div class="meter"><span style="min-width:7.5em">Ton score</span><span class="bar2"><i style="width:${clamp(me,0,120)/1.2}%"></i></span><b class="num">${Math.round(me)}</b></div><div class="meter"><span style="min-width:7.5em">${esc(S.rival.n)}</span><span class="bar2"><i class="rv" style="width:${clamp(rv,0,120)/1.2}%"></i></span><b class="num">${Math.round(rv)}</b></div><p class="note">Score = réputation × 0,8 + Éloquence × 4 + campagne. Le jour du vote, chacun ajoute ±12 de hasard. Prochain vote dans ${until} jours.</p>`;
+  if(S.magistratId===S.headId)el+=row(`${esc(h.name)} est édile`,'Tu as atteint le sommet de ce prototype.','');
+  else if(S.cand)el+=row('Candidature déclarée',`Campagne : +${S.cand.camp}${S.cand.bribe?' · voix achetées : +10':''}`,btn('Campagne · 100 d','campaign','',{dis:S.money<100||S.cand.camp>=20})+btn('Acheter des voix · 200 d','bribe','',{dis:S.money<200||S.cand.bribe>0,title:'20 % de risque de scandale'}));
+  else{const dq=canDeclare();el+=row('Se porter candidat','Édile : marchés, jeux, égouts. La victoire du prototype.',btn('300 d','declare','',{dis:!dq.ok,pri:dq.ok}),reqs(dq));}
+  s+=sec('Élections à l’édilité',el);
+  return s;
+}
+function pFamille(){
+  let s='';
+  const fam=family().sort((a,b)=>(a.id===S.headId?-1:b.id===S.headId?1:a.born-b.born));
+  s+=`<div class="phead"><h2>Maison ${esc(S.dynasty)}</h2><p>Génération ${S.gen} · ${fam.length} membre${fam.length>1?'s':''} · ${staff().length} employé${staff().length>1?'s':''}</p></div>`;
+  s+=sec('Famille',fam.map(p=>{const a=age(p);const pid=p.id;return `<div class="card${pid===S.headId?' head':''}"><div class="top"><span class="nm">${esc(p.name)}${pid===S.magistratId?' · Édile':''}</span><span class="muted">${roleName(p)} · ${Math.floor(a)} ans</span></div>
+    <div class="hp${p.health<35?' low':''}" style="max-width:none"><i style="width:${Math.round(p.health)}%"></i></div>
+    <div class="skills">${SKK.map(k=>`<div>${SK[k]} <b>${p.sk[k]}</b>${lvl(p.sk[k])}</div>`).join('')}</div>
+    <div>${p.traits.map(t=>`<span class="chip t" title="${esc(TRAITS[t].d)}">${TRAITS[t].n}</span>`).join('')}</div>
+    <div class="row"><div class="row-d">${esc(jobLabel(p))}</div><div class="row-a">${a>=6||p.job?btn('Changer','person',pid,{sm:true}):'<span class="muted">Trop jeune</span>'}</div></div></div>`;}).join(''));
+  if(staff().length)s+=sec('Employés',staff().map(p=>row(`${esc(p.name)} · ${f1(staffWage(p))} d/j`,`${esc(jobLabel(p))} · Négoce ${p.sk.negoce} · Artisanat ${p.sk.artisanat}`,btn('Changer','person',p.id,{sm:true}))).join(''));
+  if(S.ancestors.length)s+=sec('Ancêtres',S.ancestors.map(a=>row(`${esc(a.name)}${a.mag?' · Édile':''}`,`Génération ${a.gen} · ${Math.floor((a.died-a.born)/DPY)} ans · ${esc(a.cause)}`,'')).join(''));
+  return s;
+}
+function pAmbitions(){
+  let s='';const p=palier();
+  s+=`<div class="phead"><h2>Palier ${['','I','II','III'][p]} · ${PALIERS[p]}</h2><p>Victoire : être élu édile avec un héritier vivant.</p></div>`;
+  let firstOpen=MS.find(m=>!S.ms[m.k]);let lastP=0;
+  s+='<ul class="ms">'+MS.map(m=>{let pre='';if(m.p!==lastP){lastP=m.p;pre=`<li class="pal">${['','I','II','III'][m.p]} · ${PALIERS[m.p]}</li>`;}const done=!!S.ms[m.k];
+    return pre+`<li class="${done?'done':m===firstOpen?'next':''}"><span class="k">${done?'✓':'○'}</span><div><div class="t">${m.n}</div>${!done&&m===firstOpen?`<div class="h">${m.h}</div>`:''}</div></li>`;}).join('')+'</ul>';
+  s+=sec('Héritage',`<p class="note">Si la lignée s’éteint, tu recommences avec des points d’Héritage : environ <b class="gold">${heritagePoints()} points</b> si elle s’arrêtait aujourd’hui. Tu en possèdes déjà ${META.points}.</p>`+
+    (UI.confirmEnd?row('Clore la lignée maintenant ?','La partie s’arrête et tu encaisses ton Héritage.',btn('Oui, clore','endRun','',{pri:true})+btn('Annuler','cancelEnd','',{ghost:true})):row('Clore la lignée','Pour recommencer avec tes points.',btn('Clore…','confirmEnd','',{ghost:true}))));
+  s+=sec('Raccourcis',`<p class="note">Espace : pause · 1, 2, 3 : vitesses ×1, ×7, ×30. Le temps s’arrête quand tu quittes la page.</p>`);
+  return s;
+}
+function pChronique(){
+  return `<div class="phead"><h2>Chronique</h2><p>Les annales de la maison ${esc(S.dynasty)}.</p></div><ul class="log">${S.log.map(l=>`<li><span class="d">${dateStr(l.d,true)}</span><span class="${l.c}">${esc(l.t)}</span></li>`).join('')}</ul>`;
+}
+function panelHTML(){
+  if(UI.tab==='famille')return pFamille();
+  if(UI.tab==='ambitions')return pAmbitions();
+  if(UI.tab==='chronique')return pChronique();
+  const P=PLACES[UI.loc];
+  const body={maison:pMaison,marche:pMarche,ateliers:pAteliers,port:pPort,temple:pTemple,forum:pForum}[UI.loc]();
+  return `<div class="phead"><h2>${P.n}</h2><p>${P.d}</p></div>${body}`;
+}
+function renderAll(){
+  if(!S)return;
+  lastRender=performance.now();dirty=false;
+  const h=H();
+  // barre
+  $('#dynline').textContent=`Maison ${S.dynasty} · génération ${S.gen}`;
+  $('#date').textContent=dateStr(S.day);
+  for(const v of [0,1,7,30]){const b=$('#sp'+v);b.classList.toggle('on',S.speed===v);if(v===30){b.disabled=!can30();b.title=can30()?'1 mois par seconde':'Nécessite un intendant (Maison)';}}
+  const mEl=$('#rMoney');mEl.textContent=f0(S.money);mEl.className=S.money<0?'bad':'gold';
+  const fl=$('#rFlow');fl.textContent=`${S.flow>=0?'+':'−'}${f1(Math.abs(S.flow))}/j`;fl.className=S.flow>=0?'good':'bad';
+  $('#rRep').textContent=f0(S.rep);
+  $('#rStock').textContent=`${f0(stockTotal())}/${cap()}`;
+  $('#rPal').textContent=['','I','II','III'][palier()]+' · '+PALIERS[palier()];
+  // carte
+  for(const k in PLACES){const g=$('#L_'+k);if(g)g.classList.toggle('sel',UI.tab==='lieu'&&UI.loc===k);}
+  if(h){const pl=jobPlace(h);const [x,y]=PLACE_XY[pl];const tok=$('#token');const tr=`translate(${x} ${y-52})`;if(tok.getAttribute('transform')!==tr){tok.setAttribute('transform',tr);tok.style.transform=`translate(${x}px,${y-52}px)`;}$('#tokTxt').textContent=h.name[0];}
+  let bd='';const cnt={};for(const b of S.buildings){const pl=BLD[b.t].place;cnt[pl]=(cnt[pl]||0)+1;}
+  for(const pl in cnt){const [x,y]=PLACE_XY[pl];bd+=`<g class="badge" transform="translate(${x+40} ${y-26})"><circle r="10"/><text y="4">${cnt[pl]}</text></g>`;}
+  const bEl=$('#badges');if(bEl.innerHTML!==bd)bEl.innerHTML=bd;
+  $('#expShip').setAttribute('opacity',S.expeditions.length?'1':'0');
+  // fiche
+  if(h){const a=Math.floor(age(h));
+    const who=`<div class="medal">${esc(h.name[0])}</div><div style="min-width:0"><h2>${esc(h.name)} ${esc(S.dynasty)}${S.magistratId===h.id?' · Édile':''}</h2><div class="sub">${a} ans · ${esc(jobLabel(h))}${S.citizen?' · citoyen':''}</div><div class="hp${h.health<35?' low':''}" title="Santé ${Math.round(h.health)}"><i style="width:${Math.round(h.health)}%"></i></div></div>${btn('Activité','person',h.id,{sm:true})}`;
+    const wEl=$('#who');if(wEl.dataset.k!==who&&!hold){wEl.innerHTML=who;wEl.dataset.k=who;}}
+  const tk=S.log.slice(0,3).map(l=>`<li><span class="d">${dateStr(l.d,true)}</span><span class="${l.c}">${esc(l.t)}</span></li>`).join('');
+  const tEl=$('#ticker');if(tEl.dataset.k!==tk){tEl.innerHTML=tk;tEl.dataset.k=tk;}
+  // onglets & panneau
+  for(const t of ['lieu','famille','ambitions','chronique'])$('#t_'+t).classList.toggle('on',UI.tab===t);
+  if(!hold){const html=panelHTML();if(html!==lastPanel){const pb=$('#pbody');const f=document.activeElement;const key=f&&pb.contains(f)&&f.dataset?f.dataset.a+'|'+f.dataset.v:null;pb.innerHTML=html;lastPanel=html;
+    if(key){const el=[...pb.querySelectorAll('[data-a]')].find(e=>e.dataset.a+'|'+e.dataset.v===key);if(el)el.focus({preventScroll:true});}}}
+}
+
+/* ================= Boucle ================= */
+let last=performance.now(),acc=0;
+function frame(now){
+  const dt=Math.min(0.25,(now-last)/1000);last=now;
+  if(S&&!S.demo&&!S.over&&!modalOpen&&S.speed>0){
+    acc+=dt*S.speed;let n=0;
+    while(acc>=1&&n<40){acc-=1;n++;simDay();if(modalOpen||S.over){if(S.speed>0){UI.resume=S.speed;S.speed=0;}acc=0;break;}}
+    if(n)dirty=true;
+  }else acc=0;
+  if(dirty||now-lastRender>500)renderAll();
+  requestAnimationFrame(frame);
+}
+
+/* ================= Entrées ================= */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  const a=b.dataset.a;if(!ACT[a])return;
+  if(!S||((S.demo||S.over)&&a!=='mc'&&a!=='shopbuy'))return;
+  ACT[a](b.dataset.v);
+  dirty=true;hold=false;renderAll();
+  if(a!=='mc')save();
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target;
+  if(t&&t.classList&&t.classList.contains('loc')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}
+  if(modalOpen&&e.key==='Escape'&&cur&&cur.close){cur=null;showNext();return;}
+  if(modalOpen||!S||S.demo||S.over)return;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='BUTTON'&&e.key===' '))return;
+  if(e.key===' '){e.preventDefault();ACT.speed(S.speed>0?0:(S.prevSpeed||7));dirty=true;}
+  else if(e.key==='1'){ACT.speed(1);dirty=true;}else if(e.key==='2'){ACT.speed(7);dirty=true;}else if(e.key==='3'){ACT.speed(30);dirty=true;}
+});
+const pb=$('#pbody');
+pb.addEventListener('pointerdown',()=>{hold=true;});
+window.addEventListener('pointerup',()=>{setTimeout(()=>{hold=false;},80);});
+window.addEventListener('pointercancel',()=>{hold=false;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+window.addEventListener('pagehide',save);
+
+/* ================= Démarrage ================= */
+function start(data){
+  if(data&&data.S&&data.S.v===1){S=data.S;if(data.UI)Object.assign(UI,data.UI);S.speed=0;UI.resume=S.prevSpeed||7;
+    modal({kick:'Mise à jour',title:'Le jeu a été mis à jour',body:'<p>Ta partie continue là où tu l’avais laissée.</p>',choices:[{label:'Reprendre'}]});}
+  else{
+    const sv=loadSave();
+    if(sv){S=sv;S.speed=0;}else{makeState({dynasty:pick(DYN),name:pick(NAMES.m),g:'m',origin:'orphelin'});S.demo=true;log('Choisis ton nom et ton origine pour commencer.');}
+    openTitle();
+  }
+  if(S.demo===undefined)S.demo=false;
+  renderAll();
+  requestAnimationFrame(frame);
+}
+try{window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({S:S&&!S.demo?S:null,UI:{tab:UI.tab,loc:UI.loc}}));}catch(e){}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data?hot.data:{});
+})();
+</script>
+</body>
+</html>
