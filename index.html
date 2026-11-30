@@ -382,6 +382,8 @@ button{font:inherit;color:inherit}
             <circle class="halo" r="14"/>
             <circle class="c" r="14"/>
             <text id="tokTxt" y="5">K</text>
+            <clipPath id="tokClip"><circle r="12.5"/></clipPath>
+            <image id="tokImg" x="-12.5" y="-12.5" width="25" height="25" clip-path="url(#tokClip)" preserveAspectRatio="xMidYMin slice" visibility="hidden"/>
           </g>
         </svg>
       </div>
@@ -1483,7 +1485,7 @@ function renderAll(){
   $('#rPal').textContent=['','I','II','III'][palier()]+' · '+PALIERS[palier()];
   // carte
   for(const k in PLACES){const g=$('#L_'+k);if(g)g.classList.toggle('sel',UI.tab==='lieu'&&UI.loc===k);}
-  if(h){const pl=jobPlace(h);const [x,y]=PLACE_XY[pl];const tok=$('#token');const tr=`translate(${x} ${y-52})`;if(tok.getAttribute('transform')!==tr){tok.setAttribute('transform',tr);tok.style.transform=`translate(${x}px,${y-52}px)`;}$('#tokTxt').textContent=h.name[0];}
+  if(h){const pl=jobPlace(h);const [x,y]=PLACE_XY[pl];const tok=$('#token');const tr=`translate(${x} ${y-52})`;if(tok.getAttribute('transform')!==tr){tok.setAttribute('transform',tr);tok.style.transform=`translate(${x}px,${y-52}px)`;}$('#tokTxt').textContent=h.name[0];const ti=$('#tokImg'),src=portraitSrc(h);if(ti.getAttribute('href')!==(src||'')){if(src){ti.setAttribute('href',src);ti.onerror=()=>ti.setAttribute('visibility','hidden');ti.onload=()=>ti.setAttribute('visibility','visible');}else{ti.setAttribute('href','');ti.setAttribute('visibility','hidden');}}}
   let bd='';const cnt={};for(const b of S.buildings){const pl=BLD[b.t].place;cnt[pl]=(cnt[pl]||0)+1;}
   for(const pl in cnt){const [x,y]=PLACE_XY[pl];bd+=`<g class="badge" transform="translate(${x+40} ${y-26})"><circle r="10"/><text y="4">${cnt[pl]}</text></g>`;}
   const bEl=$('#badges');if(bEl.innerHTML!==bd)bEl.innerHTML=bd;

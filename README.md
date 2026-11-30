@@ -47,6 +47,10 @@ Un **tutoriel guidé** accompagne la première partie, et le bouton **?** rappel
 
 `Espace` : pause · `1` `2` `3` : vitesses ×1, ×7, ×30 · `Échap` : fermer une fenêtre.
 
+## Visuels
+
+Portraits et illustration générés avec Magnific (Google Nano Banana 2.1), consignes dans [assets/PROMPTS.md](assets/PROMPTS.md).
+
 ## Conception
 
 Voir [CAHIER-DES-CHARGES.md](CAHIER-DES-CHARGES.md).
