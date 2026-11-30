@@ -4,7 +4,7 @@ Un jeu de dynastie uchronique dans le navigateur. Tu commences enfant, seul, sur
 
 **Une seconde = un jour.** Le temps s'accélère (×7, ×30) ou se met en pause.
 
-> Prototype 1.1 : l'Antiquité, de la survie à la conquête de la cité.
+> Prototype 1.2 : l'Antiquité, de la survie à la conquête de la cité.
 
 **Jouer en ligne : https://doktom.github.io/la-lignee/**
 
@@ -41,7 +41,7 @@ Trois paliers :
 
 ### Pour bien démarrer
 
-Un **tutoriel guidé** accompagne la première partie, et le bouton **?** rappelle les règles à tout moment. Le portrait du chef de famille évolue avec son âge.
+Des **objectifs guidés** avec récompenses accompagnent toute la partie : la carte « Ton objectif » dit quoi faire et le bouton « Aller » mène au bon endroit. Le bouton **?** rappelle les règles. Le portrait du chef de famille évolue avec son âge.
 
 ### Raccourcis
 
