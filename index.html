@@ -208,6 +208,49 @@ button{font:inherit;color:inherit}
 .stats b{display:block;font-size:1.3rem;font-variant-numeric:tabular-nums}
 .stats span{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800}
 
+
+/* v1.1 : saison, aide, tutoriel, portraits, bilan */
+.season{display:block;font-family:var(--f-body);font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.r span i{font-style:normal;color:var(--ink)}
+.helpbtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--ink);background:var(--surface);font-family:var(--f-display);font-size:1rem;cursor:pointer;line-height:1}
+.helpbtn:hover{background:var(--ink);color:var(--surface)}
+.helpbtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.coach{background:var(--ink);color:var(--surface);padding:12px 14px;border-left:5px solid var(--ochre)}
+.coach-k{font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--ochre)}
+.coach-t{font-family:var(--f-display);font-size:1.15rem;margin-top:2px}
+.coach p{margin:4px 0 8px;font-size:.95rem;max-width:62ch}
+.coach-a{display:flex;gap:8px;flex-wrap:wrap}
+.coach .btn.ghost{background:transparent;color:var(--surface);border-color:var(--muted)}
+.coach .btn.ghost:hover{background:var(--surface);color:var(--ink)}
+.hl:not(g){outline:3px solid var(--ochre);outline-offset:3px;animation:hlpulse 1.4s ease-in-out infinite}
+.loc.hl .plaque rect{stroke:var(--ochre);stroke-width:4}
+@keyframes hlpulse{50%{outline-color:transparent}}
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:grid;gap:6px;width:min(440px,calc(100% - 32px));pointer-events:none}
+.toast{background:var(--ink);color:var(--surface);padding:9px 14px;border-left:4px solid var(--ochre);font-size:.92rem;box-shadow:0 8px 24px -10px rgba(0,0,0,.5);animation:tin .3s ease-out}
+.toast.out{opacity:0;transition:opacity .4s}
+@keyframes tin{from{transform:translateY(10px);opacity:0}}
+.avatar{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:var(--blue);color:var(--blue-ink);display:grid;place-items:center;font-family:var(--f-display);font-size:1.2rem;overflow:hidden;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--ochre)}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.avatar.sm{width:30px;height:30px;font-size:.9rem;box-shadow:0 0 0 1px var(--surface),0 0 0 2px var(--ochre)}
+.avatar.lg{width:64px;height:64px;font-size:1.6rem}
+.avatar.xl{width:160px;height:200px;border-radius:50% / 42%;font-size:3rem}
+.portrait-big{display:grid;place-items:center;margin:8px 0 14px}
+.card .top{align-items:center}
+.card .top .nm{margin-right:auto}
+.goal{font-size:.84rem;margin-top:5px;color:var(--muted)}
+.goal b{color:var(--ochre)}
+.ledger{width:100%;border-collapse:collapse;font-size:.92rem}
+.ledger td{padding:4px 2px;border-top:1px solid var(--line)}
+.ledger td.num{text-align:right;font-weight:700}
+.ledger tr.tot td{border-top:2px solid var(--ink);font-weight:800}
+.keep{display:block;margin-top:3px;border:1px dashed var(--line);background:none;font-size:.68rem;font-weight:700;padding:0 5px;border-radius:2px;cursor:pointer;color:var(--muted)}
+.keep.on{border-style:solid;border-color:var(--ochre);color:var(--ochre)}
+.check{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:700}
+.check input{width:18px;height:18px;accent-color:var(--blue)}
+.dlg-img{display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 16px;aspect-ratio:16/7;object-fit:cover;border-bottom:3px solid var(--red)}
+.help h4{font-family:var(--f-display);font-weight:400;color:var(--red);margin:14px 0 2px;font-size:1rem;letter-spacing:.05em}
+.help p{margin:0;font-size:.94rem}
+@media (max-width:560px){.dlg-img{width:calc(100% + 36px);margin:-20px -18px 14px}.avatar.lg{width:52px;height:52px}}
 @media (max-width:900px){
   .layout{grid-template-columns:minmax(0,1fr)}
   .panel{position:static}
@@ -235,7 +278,7 @@ button{font:inherit;color:inherit}
     <div class="bar-in">
       <div class="brand">La Lignée<small id="dynline">Maison —</small></div>
       <div class="clock">
-        <div class="date" id="date">—</div>
+        <div class="date"><span id="date">—</span><span id="season" class="season"></span></div>
         <div class="speeds" role="group" aria-label="Vitesse du temps">
           <button id="sp0" data-a="speed" data-v="0" title="Pause (espace)">❚❚</button>
           <button id="sp1" data-a="speed" data-v="1" title="1 jour par seconde">×1</button>
@@ -243,10 +286,11 @@ button{font:inherit;color:inherit}
           <button id="sp30" data-a="speed" data-v="30" title="1 mois par seconde">×30</button>
         </div>
       </div>
+      <button class="helpbtn" data-a="help" aria-label="Comment jouer" title="Comment jouer">?</button>
       <div class="res">
-        <div class="r"><b id="rMoney" class="gold">0</b><span>Deniers <em id="rFlow"></em></span></div>
-        <div class="r"><b id="rRep">0</b><span>Réputation</span></div>
-        <div class="r"><b id="rStock">0</b><span>Stock</span></div>
+        <div class="r money" title="Tes deniers. Dessous : ton gain net moyen par jour."><b id="rMoney" class="gold">0</b><span>Deniers <em id="rFlow"></em></span></div>
+        <div class="r" title="La réputation ouvre les mariages, la citoyenneté et les élections."><b id="rRep">0</b><span>Réputation · <i id="rRepT"></i></span></div>
+        <div class="r" title="Marchandises en réserve / capacité de stockage."><b id="rStock">0</b><span>Stock</span></div>
         <div class="r pal"><b id="rPal">I</b><span>Palier</span></div>
       </div>
     </div>
@@ -255,6 +299,7 @@ button{font:inherit;color:inherit}
 
   <main class="layout">
     <section class="stage">
+      <div class="coach" id="coach" hidden aria-live="polite"></div>
       <div class="mapwrap">
         <svg id="map" viewBox="0 0 640 400" role="group" aria-label="Carte de Thalyra">
           <rect class="land" width="640" height="400"/>
@@ -356,6 +401,7 @@ button{font:inherit;color:inherit}
   </main>
 </div>
 
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <div class="ov" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -466,6 +512,7 @@ const MS=[
   {k:'savings',p:1,n:'Amasser 40 deniers',h:'Porte des amphores au port, ou deviens commis au marché.',c:()=>S.money>=40},
   {k:'etal',p:1,n:'Ouvrir un étal',h:'Au marché. Un étal revend ton stock bien plus cher que les grossistes.',c:()=>S.buildings.some(b=>b.t==='etal')},
   {k:'atelier',p:2,n:'Posséder un atelier',h:'Aux ateliers. Il fabrique ce que ton étal revendra.',c:()=>S.buildings.some(b=>b.t==='atelier')},
+  {k:'order',p:2,n:'Honorer une commande',h:'Au marché, des clients commandent des marchandises et paient bien plus que le cours.',c:()=>(S.ordersDone||0)>0},
   {k:'staff',p:2,n:'Employer 3 personnes',h:'Embauche au port, puis affecte chacun à un poste.',c:()=>staff().length>=3},
   {k:'house',p:2,n:'Quitter le taudis',h:'À la Maison : plus de stock, plus de prestige, et les beaux partis te regardent.',c:()=>S.house>=1},
   {k:'married',p:3,n:'Se marier',h:'Au temple, dès 16 ans. Les meilleurs partis exigent de la réputation.',c:()=>!!SP()},
@@ -480,7 +527,14 @@ const META_KEY='lignee.meta.v1', SAVE_KEY='lignee.save.v1';
 function loadMeta(){try{const m=JSON.parse(localStorage.getItem(META_KEY));if(m&&m.unlocked)return m;}catch(e){}return {points:0,unlocked:{},runs:[]};}
 function saveMeta(){try{localStorage.setItem(META_KEY,JSON.stringify(META));}catch(e){}}
 let META=loadMeta();
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1&&!s.over)return s;}catch(e){}return null;}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.v===1&&!s.over)return migrate(s);}catch(e){}return null;}
+/* Ajoute aux vieilles sauvegardes les champs des versions suivantes. */
+function migrate(s){
+  s.orders=s.orders||[];s.keep=s.keep||{};s.ordersDone=s.ordersDone||0;s.led=s.led||{};s.ledAvg=s.ledAvg||{};
+  if(s.tuto===undefined)s.tuto=-1;
+  for(const p of s.people)if(p.stage===undefined)p.stage=null;
+  return s;
+}
 function save(){if(!S||S.demo||S.over)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SAVE_KEY);}catch(e){}}
 
@@ -526,7 +580,8 @@ function makeState(cfg){
     rival:{n:'Crassos le Gras',house:'Crassidès',power:40},
     log:[],ms:{},nextEvent:45,seen:{},ancestors:[],
     stats:{maxMoney:Math.max(0,o.money),maxRep:Math.max(0,o.rep)},cands:[],candsDay:-999,pool:[],poolDay:-999,
-    over:false,victory:false,victoryShown:false,perks:Object.assign({},META.unlocked),flow:0,healDay:-999,banquetDay:-999,palierShown:1,acc:{}};
+    over:false,victory:false,victoryShown:false,perks:Object.assign({},META.unlocked),flow:0,healDay:-999,banquetDay:-999,palierShown:1,acc:{},
+    orders:[],keep:{},ordersDone:0,led:{},ledAvg:{},tuto:cfg.tuto?0:-1};
   if(S.perks.oie)S.rep+=10;
   const h=mkPerson({name:cfg.name,g:cfg.g,born:-o.age*DPY,role:'head',traits:[...new Set([...o.traits,...rollTraits()])]});
   for(const k in o.sk)h.sk[k]=o.sk[k];
@@ -537,7 +592,22 @@ function makeState(cfg){
 }
 
 /* ================= Journal ================= */
-function log(t,c){S.log.unshift({d:S.day,t,c:c||''});if(S.log.length>160)S.log.pop();}
+function log(t,c){S.log.unshift({d:S.day,t,c:c||''});if(S.log.length>160)S.log.pop();if(c==='gold'&&!S.demo)toast(t);}
+let toastBox=null;
+function toast(t){
+  if(!toastBox)toastBox=document.getElementById('toasts');if(!toastBox)return;
+  while(toastBox.children.length>=3)toastBox.firstChild.remove();
+  const el=document.createElement('div');el.className='toast';el.textContent=t;toastBox.appendChild(el);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),400);},4200);
+}
+/* Commandes : un client veut une quantité avant une date, et paie au-dessus du cours. */
+const CLIENTS=['Le temple de Junon','Un centurion en garnison','Le gymnase','Un armateur de Rhodes','La veuve Cornélia','Le cuisinier du gouverneur','Une troupe de comédiens','L’école de rhétorique','Un marchand de Massalia'];
+function genOrder(){
+  const pool=GK.filter(k=>k!=='ble');
+  const g=Math.random()<0.6&&S.buildings.some(b=>b.t==='atelier')?pick(S.buildings.filter(b=>b.t==='atelier')).g:pick(pool);
+  const q=Math.max(2,Math.round(rnd(3,9)*(GOODS[g].base<=16?1.4:0.8)));
+  S.orders.push({id:++S.seq,g,q,pay:Math.round(q*GOODS[g].base*rnd(1.4,1.75)),rep:ri(1,4),dl:S.day+ri(45,100),who:pick(CLIENTS)});
+}
 function addRep(n){S.rep=clamp(S.rep+n,-50,100);}
 function luck(){const h=H();return (S.perks.chat?0.04:0)+(h&&h.traits.includes('chanceux')?0.1:0);}
 function chance(p){return Math.random()<p+luck();}
@@ -555,14 +625,29 @@ function gainXP(p,k,a){
 function hurt(p,n){p.health=clamp(p.health-n,0,100);}
 
 /* ================= Économie ================= */
+/* Saisons : multiplicateur du prix habituel selon le mois (I à XII). */
+const SEASON={
+  ble:    [1.15,1.25,1.3,1.25,1.1,0.95,0.7,0.75,0.85,0.95,1.05,1.1],
+  poterie:[1,1,1,1,1.05,1.1,1.1,1.05,1,0.95,0.95,1],
+  etoffe: [1.2,1.15,1,0.95,0.9,0.85,0.85,0.9,1,1.05,1.15,1.2],
+  huile:  [1,1,1.05,1.1,1.15,1.15,1.1,1.05,1,1,0.75,0.8],
+  vin:    [1.1,1.15,1.15,1.1,1.05,1,1,1.05,0.75,0.8,0.95,1.05],
+};
+const SEASON_NOTE={ble:'Moisson au mois VII : le blé s’effondre, puis remonte jusqu’au printemps.',huile:'Olivaison aux mois XI-XII : l’huile est bon marché.',vin:'Vendanges aux mois IX-X : le vin est bon marché.',etoffe:'Les étoffes se vendent cher en hiver.',poterie:'Les poteries partent mieux l’été.'};
+const month=()=>Math.floor((S.day%DPY)/DPM);
+const seasonName=()=>['Hiver','Hiver','Printemps','Printemps','Printemps','Été','Été','Été','Automne','Automne','Automne','Hiver'][month()];
+const baseNow=k=>GOODS[k].base*SEASON[k][month()];
 function tickPrices(){
-  for(const k of GK){const b=GOODS[k].base;let p=S.prices[k];p+=(b-p)*0.035+gauss()*0.022*b;S.prices[k]=clamp(p,b*0.35,b*3.5);}
+  for(const k of GK){const b=baseNow(k);let p=S.prices[k];p+=(b-p)*0.035+gauss()*0.022*GOODS[k].base;S.prices[k]=clamp(p,GOODS[k].base*0.35,GOODS[k].base*3.5);}
 }
+/* Bilan : chaque flux d'argent est rangé dans une catégorie, moyenné sur ~30 jours. */
+const LEDGER=['Travail','Ventes','Commandes','Mer','Achats','Matières','Nourriture','Salaires','Entretien'];
+function led(cat,n){S.led=S.led||{};S.led[cat]=(S.led[cat]||0)+n;}
 const mult=()=>S.perks.amphore?1.08:1;
 function grossRate(){const i=intendant(),h=H();const n=Math.max(h?h.sk.negoce:0,i?i.sk.negoce:0);return (0.82+0.012*n+(S.guild?0.05:0))*mult();}
 const buyPrice=k=>S.prices[k]*1.06;
-function sellGood(k,q,rate){q=Math.min(q,Math.floor(S.stock[k]+1e-9));if(q<=0)return 0;let tot=0;for(let i=0;i<q;i++){tot+=S.prices[k]*rate;S.prices[k]*=0.994;}S.stock[k]-=q;S.money+=tot;return tot;}
-function buyGood(k,q){const room=Math.floor(cap()-stockTotal()+1e-9);q=Math.min(q,room);let n=0;for(let i=0;i<q;i++){const c=buyPrice(k);if(S.money<c)break;S.money-=c;n++;S.prices[k]*=1.008;}S.stock[k]+=n;return n;}
+function sellGood(k,q,rate){q=Math.min(q,Math.floor(S.stock[k]+1e-9));if(q<=0)return 0;let tot=0;for(let i=0;i<q;i++){tot+=S.prices[k]*rate;S.prices[k]*=0.994;}S.stock[k]-=q;S.money+=tot;led('Ventes',tot);return tot;}
+function buyGood(k,q){const room=Math.floor(cap()-stockTotal()+1e-9);q=Math.min(q,room);let n=0;for(let i=0;i<q;i++){const c=buyPrice(k);if(S.money<c)break;S.money-=c;led('Achats',-c);n++;S.prices[k]*=1.008;}S.stock[k]+=n;if(n)S.flags.bought=true;return n;}
 function prodRate(p,g){
   let r=(0.2+0.06*p.sk.artisanat)*(g?RECIPES[g].rm:1)*(S.perks.tour?1.2:1)*(S.flags.vapeur?1.25:1)*(S.flags.mais?1.1:1);
   if(S.flags.greve>S.day)r*=0.5;
@@ -572,14 +657,14 @@ function prodRate(p,g){
 function etalRate(w){return (0.6+0.15*w.sk.negoce)*(S.flags.philo?1.2:1);}
 function etalMarkup(w){return (1.2+0.025*w.sk.negoce+(S.guild?0.05:0))*mult();}
 function staffWage(p){return p.wage*(S.perks.compta&&p.job&&p.job.t==='int'&&p.pro?0.5:1);}
-function dailyCost(){
-  const food=S.prices.ble/4;let c=0;
-  for(const p of family()){c+=(age(p)<12?0.5:1)*food;if(p.job&&p.job.t==='edu')c+=0.6;}
-  for(const p of staff())c+=staffWage(p);
-  c+=HOUSES[S.house].up;
-  if(S.flags.oie)c+=0.3;if(S.flags.chats)c+=0.5;if(S.flags.garde)c+=1.5;
-  return c;
+function costParts(){
+  const food=S.prices.ble/4;const r={Nourriture:0,Salaires:0,Entretien:HOUSES[S.house].up};
+  for(const p of family()){r.Nourriture+=(age(p)<12?0.5:1)*food;if(p.job&&p.job.t==='edu')r.Entretien+=0.6;}
+  for(const p of staff())r.Salaires+=staffWage(p);
+  if(S.flags.oie)r.Entretien+=0.3;if(S.flags.chats)r.Entretien+=0.5;if(S.flags.garde)r.Salaires+=1.5;
+  return r;
 }
+function dailyCost(){const r=costParts();return r.Nourriture+r.Salaires+r.Entretien;}
 
 /* ================= Simulation d'un jour ================= */
 function simDay(){
@@ -590,7 +675,7 @@ function simDay(){
   for(const s of S.shocks.filter(s=>s.d===S.day)){S.prices[s.g]=clamp(S.prices[s.g]*s.m,GOODS[s.g].base*0.35,GOODS[s.g].base*3.5);log(s.t,'gold');}
   S.shocks=S.shocks.filter(s=>s.d>S.day);
 
-  S.money-=dailyCost();
+  {const cp=costParts();for(const k in cp){S.money-=cp[k];led(k,-cp[k]);}}
 
   // personnes
   for(const p of alive()){
@@ -611,7 +696,7 @@ function simDay(){
     if(j.t==='occ'){
       const o=OCC[j.k];
       if(age(p)<o.min||(o.req&&!o.req(p))){p.job=null;continue;}
-      S.money+=o.pay(p);
+      {const pay=o.pay(p);S.money+=pay;led('Travail',pay);}
       if(o.rep)addRep(o.rep);
       if(o.hp)p.health=clamp(p.health+o.hp*(o.hp<0&&p.traits.includes('robuste')?0.5:1),0,100);
       for(const k in o.xp)gainXP(p,k,o.xp[k]);
@@ -629,14 +714,14 @@ function simDay(){
         const u=prodRate(w,b.g),inp=RECIPES[b.g].input*u;
         if(stockTotal()+u>cap()){full=true;continue;}
         if(S.money<inp)continue;
-        S.money-=inp;S.stock[b.g]+=u;gainXP(w,'artisanat',0.8);
+        S.money-=inp;led('Matières',-inp);S.stock[b.g]+=u;gainXP(w,'artisanat',0.8);
       }
     }else if(b.t==='etal'){
       const w=workers(b)[0];if(!w||w.prison>S.day)continue;
       b.acc=Math.min(3,(b.acc||0)+etalRate(w));
       while(b.acc>=1){
         let best=null,br=0;
-        for(const k of GK){if(S.stock[k]>=1){const r=S.prices[k]/GOODS[k].base;if(r>br){br=r;best=k;}}}
+        for(const k of GK){if(S.stock[k]>=1&&!S.keep[k]){const r=S.prices[k]/GOODS[k].base;if(r>br){br=r;best=k;}}}
         if(!best)break;
         sellGood(best,1,etalMarkup(w));b.acc-=1;
       }
@@ -650,8 +735,8 @@ function simDay(){
   const it=intendant();
   if(it&&it.prison<=S.day){
     const c=S.icfg,gr=grossRate();
-    if(c.autoSell)for(const k of GK){if(S.stock[k]>=1&&S.prices[k]>=GOODS[k].base*c.sell/100)sellGood(k,3,gr);}
-    if(c.dump&&stockTotal()>cap()*0.9){let best=null,br=0;for(const k of GK){if(S.stock[k]>=1){const r=S.prices[k]/GOODS[k].base;if(r>br){br=r;best=k;}}}if(best)sellGood(best,3,gr);}
+    if(c.autoSell)for(const k of GK){if(S.stock[k]>=1&&!S.keep[k]&&S.prices[k]>=GOODS[k].base*c.sell/100)sellGood(k,3,gr);}
+    if(c.dump&&stockTotal()>cap()*0.9){let best=null,br=0;for(const k of GK){if(S.stock[k]>=1&&!S.keep[k]){const r=S.prices[k]/GOODS[k].base;if(r>br){br=r;best=k;}}}if(best)sellGood(best,3,gr);}
     if(c.autoBuy)for(const k of GK){if(S.prices[k]<=GOODS[k].base*c.buy/100&&S.money>c.reserve+buyPrice(k)*2)buyGood(k,2);}
     if(c.autoHire&&S.day%5===0&&S.money>c.reserve){
       const b=S.buildings.find(b=>BLD[b.t].slots>workers(b).length);
@@ -662,10 +747,24 @@ function simDay(){
   // expéditions
   for(const e of S.expeditions.filter(e=>S.day>=e.end))resolveExpedition(e);
 
+  // commandes
+  for(const o of S.orders.filter(o=>o.dl<S.day)){log(`Commande expirée : ${o.who} ne veut plus de tes ${GOODS[o.g].n.toLowerCase()}.`);}
+  S.orders=S.orders.filter(o=>o.dl>=S.day);
+  if(S.ms.etal&&S.orders.length<3&&Math.random()<1/40)genOrder();
+
+  // bilan moyen
+  S.ledAvg=S.ledAvg||{};for(const k of LEDGER){S.ledAvg[k]=(S.ledAvg[k]||0)*0.967+((S.led&&S.led[k])||0)*0.033;}
+  S.led={};
+
   // finances
   if(S.money<0&&S.day%3===0){const st=staff();if(st.length){const q=pick(st);q.alive=false;q.job=null;log(`${q.name}, impayé, quitte ton service.`,'bad');}}
   if(S.money<0&&!S.flags.debtWarn){S.flags.debtWarn=true;log('Tu es à découvert. Les employés impayés vont partir, et sous −30 deniers ta famille aura faim.','bad');}
   if(S.money>=0)S.flags.debtWarn=false;
+  if(S.money<-15&&!S.flags.debtModal){S.flags.debtModal=true;const h=H();
+    const etalVide=h&&h.job&&h.job.t==='bld'&&(bById(h.job.b)||{}).t==='etal'&&stockTotal()<1;
+    modal({kick:'Finances',title:'Tu t’endettes',body:`<p>Ta maison dépense plus qu’elle ne gagne : ${f1(Math.abs(S.flow))} deniers de perte par jour en moyenne. Sous −30 deniers, la famille aura faim et perdra de la santé.</p><p>${etalVide?'<b>Ton étal est vide :</b> sans marchandise, il ne rapporte rien. Rachète du stock au marché, ou retourne travailler au port le temps de te refaire.':'Regarde le <b>bilan</b> dans ta Maison pour voir où part l’argent : salaires, nourriture, entretien. Renvoie un employé, ou change d’activité.'}</p>`,
+      choices:[{label:'Voir le bilan',pri:true,fn:()=>{UI.loc='maison';UI.tab='lieu';}},{label:'Compris'}]});}
+  if(S.money>20)S.flags.debtModal=false;
   if(S.money<-30&&S.day%30===0)log('Les dettes s’accumulent : ta famille a faim et perd de la santé.','bad');
 
   // réputation
@@ -720,6 +819,7 @@ function die(p,cause){
 /* ================= Paliers & objectifs ================= */
 function palier(){if(S.ms.married||S.ms.citizen||S.ms.heir)return 3;if(S.ms.etal)return 2;return 1;}
 function checkMS(){
+  checkStage();
   for(const m of MS){if(!S.ms[m.k]&&m.c()){S.ms[m.k]=S.day;log(`Ambition accomplie : ${m.n}.`,'gold');}}
   const p=palier();
   if(p>S.palierShown){S.palierShown=p;
@@ -794,7 +894,7 @@ function resolveExpedition(e){
   let m=r<0.45?1.3:r<0.8?1.8:r<1.0?2.5:4.5;
   if(S.flags.pirates)m*=0.85;
   if(S.flags.carte){m*=2;S.flags.carte=false;}
-  const gain=e.amt*m;S.money+=gain;
+  const gain=e.amt*m;S.money+=gain;led('Mer',gain);
   if(m>=4)modal({kick:'Retour d’expédition',title:'Une fortune venue de la mer',body:`<p>${pick(JACKPOT)}</p><p>Ton investissement de ${f0(e.amt)} deniers en rapporte <b class="gold">${f0(gain)}</b>.</p>`,choices:[{label:'Par Neptune !'}]});
   log(`Retour de ${e.dest} : ${f0(e.amt)} investis, ${f0(gain)} deniers rapportés (×${f1(m)}).`,'gold');
 }
@@ -993,7 +1093,7 @@ function openAssign(pid){
       opts.push({label:o.n,hint:`${PLACES[o.place].n} · ${o.d}${ok?` ≈ ${f1(estPay(k,p))} d/jour`:` Requiert ${a<o.min?o.min+' ans':o.reqT}.`}`,dis:!ok,on:p.job&&p.job.t==='occ'&&p.job.k===k,fn:()=>setJob(p,{t:'occ',k})});}
     if(a>=6&&a<16)for(const k of SKK)opts.push({label:`Étudier : ${SK[k]}`,hint:'Précepteur au temple · 0,6 d/jour · apprend vite',on:p.job&&p.job.t==='edu'&&p.job.k===k,fn:()=>setJob(p,{t:'edu',k})});
   }
-  if(p.kind==='staff'||a>=12)for(const b of S.buildings){const n=workers(b).filter(w=>w!==p).length;if(BLD[b.t].slots>n)opts.push({label:`Poste : ${bName(b)}`,hint:`${n}/${BLD[b.t].slots} occupés · ${b.t==='etal'?'Négoce':'Artisanat'} ${b.t==='etal'?p.sk.negoce:p.sk.artisanat}`,on:p.job&&p.job.t==='bld'&&p.job.b===b.id,fn:()=>setJob(p,{t:'bld',b:b.id})});}
+  if(p.kind==='staff'||a>=8)for(const b of S.buildings){const n=workers(b).filter(w=>w!==p).length;if(BLD[b.t].slots>n)opts.push({label:`Poste : ${bName(b)}`,hint:`${n}/${BLD[b.t].slots} occupés · ${b.t==='etal'?'Négoce':'Artisanat'} ${b.t==='etal'?p.sk.negoce:p.sk.artisanat}`,on:p.job&&p.job.t==='bld'&&p.job.b===b.id,fn:()=>setJob(p,{t:'bld',b:b.id})});}
   if(p.kind==='staff'||a>=16){const it=intendant();opts.push({label:'Intendant',hint:it&&it!==p?`Remplace ${it.name}. Automatise ventes, achats et embauche ; débloque ×30.`:'Automatise ventes, achats et embauche ; débloque ×30.',on:it===p,fn:()=>setJob(p,{t:'int'})});}
   opts.push({label:p.kind==='staff'?'Sans affectation':'Ne rien faire',fn:()=>setJob(p,null)});
   if(p.kind==='staff')opts.push({label:`Renvoyer ${p.name}`,hint:`Économise ${f1(p.wage)} d/jour`,fn:()=>{p.alive=false;p.job=null;log(`${p.name} quitte ton service.`);}});
@@ -1004,7 +1104,7 @@ function estPay(k,p){const o=OCC[k];if(k==='chaparder')return 3.25;if(k==='mendi
 function openSlot(bid){
   const b=bById(bid);if(!b)return;
   const key=b.t==='etal'?'negoce':'artisanat';
-  const c=alive().filter(p=>(p.kind==='staff'||age(p)>=12)&&p.prison<=S.day&&!(p.job&&p.job.t==='bld'&&p.job.b===b.id)).sort((x,y)=>y.sk[key]-x.sk[key]);
+  const c=alive().filter(p=>(p.kind==='staff'||age(p)>=8)&&p.prison<=S.day&&!(p.job&&p.job.t==='bld'&&p.job.b===b.id)).sort((x,y)=>y.sk[key]-x.sk[key]);
   modal({kick:bName(b),title:'Affecter quelqu’un',body:c.length?`<p class="muted">La famille travaille sans salaire. Les employés s’embauchent au port.</p>`:`<p>Personne de disponible. Embauche des ouvriers au port.</p>`,
     choices:[...c.map(p=>({label:`${p.name} · ${SK[key]} ${p.sk[key]}`,hint:`${roleName(p)} · actuellement : ${jobLabel(p)}`,fn:()=>setJob(p,{t:'bld',b:b.id})})),{label:'Annuler'}],close:true});
 }
@@ -1018,7 +1118,8 @@ const ACT={
   build(v){
     const [t,g]=v.split(':');let c;
     if(t==='atelier'){if(countB('atelier')>=BLD.atelier.max)return;c=atelierCost(g);}else{if(countB(t)>=BLD[t].max)return;c=BLD[t].cost(countB(t));}
-    if(S.money<c)return;S.money-=c;S.seq++;const b={id:S.seq,t,g:g||null,acc:0};S.buildings.push(b);log(`Construction : ${bName(b)} (${f0(c)} deniers). Affecte-y quelqu’un.`,'gold');
+    if(S.money<c)return;S.money-=c;S.seq++;const b={id:S.seq,t,g:g||null,acc:0};const first=t==='etal'&&!countB('etal');S.buildings.push(b);log(`Construction : ${bName(b)} (${f0(c)} deniers). Affecte-y quelqu’un.`,'gold');
+    if(first){S.stock.poterie+=3;log('L’ancien marchand te laisse 3 lots de poteries pour démarrer.');}
   },
   slot(v){openSlot(+v);},
   person(v){openAssign(+v);},
@@ -1028,7 +1129,7 @@ const ACT={
   hireInt(){const p=mkPerson({name:'Eumène',g:'m',kind:'staff',role:'staff',pro:true,born:S.day-45*DPY,sk:{negoce:3,artisanat:0,eloquence:1},wage:2.5});S.people.push(p);setJob(p,{t:'int'});log('Eumène, intendant de métier, entre à ton service.','gold');},
   icfg(v){const c=S.icfg;const [k,d]=v.split(':');if(d==='t')c[k]=!c[k];else c[k]=clamp(c[k]+(+d),k==='reserve'?0:40,k==='reserve'?5000:250);},
   house(){const n=HOUSES[S.house+1];if(!n||S.money<n.cost||(n.cit&&!S.citizen))return;S.money-=n.cost;S.house++;addRep(n.rep);log(`La famille s’installe dans une ${n.n.toLowerCase()} (+${n.rep} réputation).`,'gold');},
-  exp(v){v=+v;if(S.money<v||S.expeditions.length>=maxExp()||age(H())<14)return;S.money-=v;const e={amt:v,start:S.day,end:S.day+ri(70,140),dest:pick(DESTS)};S.expeditions.push(e);log(`Un navire part pour ${e.dest} avec ${f0(v)} deniers de marchandises.`);},
+  exp(v){v=+v;if(S.money<v||S.expeditions.length>=maxExp()||age(H())<14)return;S.money-=v;led('Mer',-v);const e={amt:v,start:S.day,end:S.day+ri(70,140),dest:pick(DESTS)};S.expeditions.push(e);log(`Un navire part pour ${e.dest} avec ${f0(v)} deniers de marchandises.`);},
   offer(v){const n=+v;for(let i=0;i<n;i++){const c=offerCost();if(S.money<c)break;S.money-=c;addRep(H().traits.includes('pieux')?1.5:1);}},
   heal(){const c=healCost();if(S.money<c||S.day-S.healDay<20)return;S.money-=c;S.healDay=S.day;for(const p of family())if(p.health<90)p.health=clamp(p.health+20,0,100);log('Le médecin grec soigne la famille.','good');},
   marry(v){const c=S.cands[+v];if(!c||!canMarry(c).ok)return;S.money-=20;marry(c);},
@@ -1046,6 +1147,13 @@ const ACT={
   endRun(){UI.confirmEnd=false;endRun(S.victory?'Ta dynastie entre dans la légende de Thalyra.':'Tu as choisi de clore la lignée.');},
   title(){openTitle();},
   mc(v){modalChoice(+v);},
+  deliver(v){const o=S.orders.find(x=>x.id===+v);if(!o||S.stock[o.g]<o.q)return;S.stock[o.g]-=o.q;S.money+=o.pay;led('Commandes',o.pay);addRep(o.rep);S.ordersDone=(S.ordersDone||0)+1;S.orders=S.orders.filter(x=>x!==o);log(`Commande livrée à ${o.who} : +${f0(o.pay)} deniers, +${o.rep} réputation.`,'gold');},
+  refuse(v){S.orders=S.orders.filter(x=>x.id!==+v);},
+  keep(k){S.keep[k]=!S.keep[k];},
+  help(){openHelp();},
+  tutoSkip(){S.tuto=-1;META.tutoDone=true;saveMeta();},
+  tutoNext(){tutoAdvance();},
+  tutoRestart(){S.tuto=0;},
 };
 const CHARGES=[
   {k:'garde',n:'Spiculus, garde du corps',cost:1.5,d:'Éloigne les voyous de Crassos.',b:'Le congédier',end:()=>'Spiculus s’en va, vexé, avec son unique bras.'},
@@ -1075,7 +1183,7 @@ function showNext(){
   if(!m){modalOpen=false;cur=null;ov.hidden=true;dirty=true;return;}
   modalOpen=true;cur=m;ov.hidden=false;
   const d=$('#dlg');d.className='dlg'+(m.wide?' wide':'');
-  d.innerHTML=`${m.kick?`<div class="kick">${esc(m.kick)}</div>`:''}<h2 class="${m.hero?'hero':''}">${esc(m.title)}</h2>${m.body||''}<div class="choices">${(m.choices||[{label:'Fermer'}]).map((c,i)=>`<button class="choice${c.pri||c.on?' pri':''}" data-a="mc" data-v="${i}" ${c.dis?'disabled':''}><b>${esc(c.label)}${c.on?' · en cours':''}</b>${c.hint?`<small>${esc(c.hint)}</small>`:''}</button>`).join('')}</div>`;
+  d.innerHTML=`${m.img?`<img class="dlg-img" src="${m.img}" alt="" onerror="this.remove()">`:''}${m.kick?`<div class="kick">${esc(m.kick)}</div>`:''}<h2 class="${m.hero?'hero':''}">${esc(m.title)}</h2>${m.body||''}<div class="choices">${(m.choices||[{label:'Fermer'}]).map((c,i)=>`<button class="choice${c.pri||c.on?' pri':''}" data-a="mc" data-v="${i}" ${c.dis?'disabled':''}><b>${esc(c.label)}${c.on?' · en cours':''}</b>${c.hint?`<small>${esc(c.hint)}</small>`:''}</button>`).join('')}</div>`;
   d.scrollTop=0;
   const first=d.querySelector('.choice:not(:disabled)');if(first&&!m.noFocus)first.focus({preventScroll:true});
 }
@@ -1102,7 +1210,9 @@ function openTitle(){
       <label class="field">Tu incarnes<select id="fG"><option value="m">un garçon</option><option value="f">une fille</option></select></label>
       <label class="field">Origine<select id="fO">${origins.map(([k,o])=>`<option value="${k}">${esc(o.n)}</option>`).join('')}</select></label>
     </div>
+    <label class="check"><input type="checkbox" id="fTuto" ${META.tutoDone?'':'checked'}> Jouer avec le tutoriel guidé</label>
     <p class="note">Héritage disponible : <b class="gold">${META.points} points</b>${META.runs.length?` · ${META.runs.length} lignée${META.runs.length>1?'s':''} passée${META.runs.length>1?'s':''}`:''}.</p>`,
+    img:'assets/thalyra.jpg',
     choices:[
       ...(sv?[{label:`Reprendre la maison ${sv.dynasty}`,hint:`Génération ${sv.gen} · an ${sv.year0+Math.floor(sv.day/DPY)}`,pri:true,fn:()=>{S=sv;UI.loc=jobPlace(H());S.speed=0;UI.resume=S.prevSpeed||7;log('Partie reprise.');}}]:[]),
       {label:'Fonder la lignée',pri:!sv,hint:sv?'Remplace la partie en cours':'',fn:startNew},
@@ -1117,11 +1227,13 @@ function startNew(){
   const g=$('#fG')?.value||'m';
   const name=($('#fName')?.value||'').trim()||pick(NAMES[g]);
   const origin=$('#fO')?.value||'orphelin';
+  const tuto=!!$('#fTuto')?.checked;
   clearSave();
-  makeState({dynasty:dyn,name,g,origin});
+  makeState({dynasty:dyn,name,g,origin,tuto});
   const h=H();const o=ORIGINS[origin];
   log(`Naissance de la lignée ${dyn}. ${h.name} a ${o.age} ans et ${f0(S.money)} deniers.`,'gold');
-  UI.loc=jobPlace(h);UI.tab='lieu';UI.resume=7;
+  h.stage=stageOf(h);
+  UI.loc=jobPlace(h);UI.tab='lieu';UI.resume=tuto?0:7;
   const intro={orphelin:`Le port sent le poisson et la poix. Tu as 8 ans, 2 deniers et un nom que personne ne connaît encore : ${dyn}. Ton père est parti en mer et n’est jamais revenu. Il est temps de manger.`,
     o_pecheur:`Ton père pêche le thon et boit le reste. Tu as 10 ans, 12 deniers et une idée : ne jamais finir pêcheur.`,
     o_affranchi:`Ton ancien maître t’a affranchi${G(h,'','e')} par testament, avec un tour de potier et une recommandation douteuse. Tu as 14 ans.`,
@@ -1137,6 +1249,61 @@ function openShop(fromEnd){
     choices:[{label:'Retour',pri:true,fn:()=>openTitle()}]});
 }
 ACT.shopbuy=function(v){const u=UNLOCKS[+v];if(!u||META.unlocked[u.k]||META.points<u.cost)return;META.points-=u.cost;META.unlocked[u.k]=true;saveMeta();cur=null;Q.length=0;modalOpen=false;openShop();};
+
+/* ================= Portraits ================= */
+/* Les portraits existent par genre et par âge ; sans image, on affiche l'initiale. */
+const PORTRAITS={m:true,f:false};
+const STAGES=[{k:'enfant',max:13,n:'Enfance'},{k:'jeune',max:25,n:'Jeunesse'},{k:'adulte',max:45,n:'Âge mûr'},{k:'ancien',max:999,n:'Vieillesse'}];
+function stageOf(p){const a=age(p);return STAGES.find(s=>a<s.max).k;}
+function portraitSrc(p){
+  if(!p||p.kind!=='family'||!PORTRAITS[p.g])return null;
+  if(!['head','child','sibling','adopted'].includes(p.role))return null;
+  return `assets/portraits/${p.g}-${stageOf(p)}.jpg`;
+}
+function avatar(p,cls){const src=portraitSrc(p);return `<div class="avatar ${cls||''}"><span>${esc((p&&p.name||'?')[0])}</span>${src?`<img src="${src}" alt="" onerror="this.remove()">`:''}</div>`;}
+function checkStage(){
+  const h=H();if(!h||!h.alive)return;const st=stageOf(h);
+  if(h.stage&&h.stage!==st){
+    h.stage=st;const s=STAGES.find(x=>x.k===st);
+    const src=portraitSrc(h);
+    modal({kick:s.n,title:`${h.name} a ${Math.floor(age(h))} ans`,
+      body:`${src?`<div class="portrait-big">${avatar(h,'xl')}</div>`:''}<p>${{jeune:`L’enfant des quais est devenu ${G(h,'un jeune homme','une jeune femme')} qui compte ses deniers et regarde les beaux partis.`,adulte:`Les années de labeur ont durci les traits. On salue désormais ${G(h,'le maître','la maîtresse')} de maison dans la rue.`,ancien:'Les cheveux blanchissent. Il est temps de penser à qui portera le nom.'}[st]||''}</p>`,
+      choices:[{label:'Continuer'}]});
+  }else if(!h.stage)h.stage=st;
+}
+const REP_TITLES=[[5,'Inconnu'],[15,'Connu du quartier'],[30,'Respecté'],[50,'Notable'],[75,'Illustre'],[999,'Légendaire']];
+const repTitle=r=>REP_TITLES.find(t=>r<t[0])[1];
+
+/* ================= Tutoriel ================= */
+const TUTO=[
+  {t:'Le temps',d:'Ici, une seconde vaut un jour. Lance le temps en vitesse ×7 avec les boutons en haut, ou la touche 2.',hl:'.speeds',ok:()=>S.speed>0},
+  {t:'Gagner ton pain',d:'Chaque jour, ton salaire tombe et ta nourriture est payée. Le chiffre vert sous tes deniers est ton gain net par jour. Économise 40 deniers.',hl:'.r.money',ok:()=>S.money>=40},
+  {t:'Le marché',d:'Clique sur le Marché, sur la carte de la cité.',hl:'#L_marche',ok:()=>UI.loc==='marche'&&UI.tab==='lieu'},
+  {t:'Ton premier étal',d:'Ouvre un étal (section « Tes étals »). Il revend tes marchandises bien plus cher que les grossistes.',hl:'[data-a="build"][data-v="etal"]',ok:()=>countB('etal')>0},
+  {t:'Tenir l’étal',d:'Un étal sans vendeur ne vend rien. Clique sur « + Affecter » et choisis-toi. Tu ne porteras plus d’amphores.',hl:'.slotadd',ok:()=>S.buildings.some(b=>b.t==='etal'&&workers(b).length)},
+  {t:'Acheter bas',d:'Ton étal vend les 3 lots de poteries laissés par l’ancien marchand. Avec cet argent, rachète des marchandises, de préférence celles dont le cours est en rouge : ton étal les revendra environ 20 % plus cher.',hl:'.mkt',ok:()=>!!S.flags.bought},
+  {t:'La suite',d:'Ensuite : un atelier pour fabriquer, des ouvriers au port, puis un intendant pour tout automatiser. L’onglet Ambitions donne toujours la prochaine étape, et le bouton « ? » rappelle les règles.',hl:'#t_ambitions',btn:'Terminer'},
+];
+function tutoAdvance(){if(!S||S.tuto<0)return;S.tuto++;if(S.tuto>=TUTO.length){S.tuto=-1;META.tutoDone=true;saveMeta();toast('Tutoriel terminé. À toi de jouer !');}dirty=true;}
+function tutoCheck(){if(!S||S.demo||S.over||S.tuto<0)return;const st=TUTO[S.tuto];if(st&&st.ok&&st.ok()){tutoAdvance();}}
+function coachHTML(){
+  if(!S||S.demo||S.over||S.tuto<0)return '';const st=TUTO[S.tuto];if(!st)return '';
+  return `<div class="coach-in"><div class="coach-k">Conseil ${S.tuto+1} / ${TUTO.length}</div><div class="coach-t">${esc(st.t)}</div><p>${esc(st.d)}</p><div class="coach-a">${st.btn?btn(st.btn,'tutoNext','',{pri:true,sm:true}):''}${btn('Passer le tutoriel','tutoSkip','',{ghost:true,sm:true})}</div></div>`;
+}
+
+/* ================= Aide ================= */
+function openHelp(){
+  modal({kick:'Aide',title:'Comment jouer',wide:true,close:true,body:`
+  <div class="help">
+  <h4>Le temps</h4><p>Une seconde vaut un jour, une année dure 360 jours. Pause avec Espace, vitesses ×1, ×7 et ×30 avec 1, 2, 3. La vitesse ×30 demande un intendant. Le jeu se met en pause à chaque événement.</p>
+  <h4>Gagner de l’argent</h4><p>Ton personnage a une activité (porter, vendre, apprendre…). Chaque jour il touche son salaire et la famille mange : le gain net s’affiche sous tes deniers. Clique sur un lieu de la carte pour voir ce qu’on y fait.</p>
+  <h4>Commerce</h4><p>Les cours bougent chaque jour et suivent les saisons (moisson, vendanges, olivaison). Acheter fait monter un cours, vendre le fait baisser. Les grossistes rachètent à environ 85 % du cours ; un <b>étal</b> tenu par quelqu’un vend autour de 120 %. Les <b>commandes</b> du marché paient encore mieux, si tu livres avant la date.</p>
+  <h4>Produire et automatiser</h4><p>Un <b>atelier</b> fabrique une marchandise avec 3 ouvriers. L’Artisanat de l’ouvrier fixe la production, le Négoce du vendeur fixe le prix. L’<b>intendant</b> vend, achète et embauche à ta place selon tes règles.</p>
+  <h4>Famille</h4><p>Marie-toi au temple dès 16 ans. Les enfants viennent avec le temps ; ils peuvent étudier, puis travailler sans salaire. À ta mort, un héritier reprend la maison. Sans héritier, la lignée s’éteint.</p>
+  <h4>Réputation et politique</h4><p>La réputation ouvre les beaux mariages, la corporation, la citoyenneté et les élections. Elle se gagne par les offrandes, les banquets, les commandes et certains choix. Ton rival, Crassos le Gras, se renforce chaque année.</p>
+  <h4>Victoire et Héritage</h4><p>Le prototype se gagne en devenant <b>édile</b> avec un héritier vivant. Quand une lignée s’éteint, tu gagnes des points d’Héritage pour débloquer des origines, des reliques et des savoirs.</p>
+  </div>`,choices:[{label:'Revoir le tutoriel',fn:()=>{if(S&&!S.demo&&!S.over)S.tuto=0;}},{label:'Fermer',pri:true}]});
+}
 
 /* ================= Rendu ================= */
 const UI={tab:'lieu',loc:'maison',resume:0,confirmEnd:false};
@@ -1183,15 +1350,25 @@ function pMaison(){
   }
   const ch=CHARGES.filter(c=>S.flags[c.k]);
   if(ch.length)s+=sec('Charges de la maison',ch.map(c=>row(c.n,`${f1(c.cost)} d/jour. ${c.d}`,btn(c.b,'charge',c.k,{sm:true,ghost:true}))).join(''));
-  s+=sec('Réserves',`<div>${GK.map(k=>`<span class="chip">${GOODS[k].n} <b class="num">${f0(S.stock[k])}</b></span>`).join('')}</div><p class="note">Coût de la vie : <b class="num">${f1(dailyCost())}</b> d/jour (nourriture au cours du blé, salaires, entretien).</p>`);
+  s+=sec('Bilan moyen par jour',ledgerHTML());
+  s+=sec('Réserves',`<div>${GK.map(k=>`<span class="chip">${GOODS[k].n} <b class="num">${f0(S.stock[k])}</b>${S.keep[k]?' · gardé':''}</span>`).join('')}</div><p class="note">Une marchandise « gardée » n’est vendue ni par l’étal ni par l’intendant (utile pour une commande). Règle-le au marché.</p>`);
   return s;
+}
+function ledgerHTML(){
+  const a=S.ledAvg||{};const rows=LEDGER.map(k=>[k,a[k]||0]).filter(([k,v])=>Math.abs(v)>=0.05);
+  if(!rows.length)return '<p class="note">Le bilan se remplit au fil des jours.</p>';
+  const tot=rows.reduce((s,[,v])=>s+v,0);
+  return `<table class="ledger">${rows.map(([k,v])=>`<tr><td>${k}</td><td class="num ${v>=0?'good':'bad'}">${v>=0?'+':'−'}${f1(Math.abs(v))}</td></tr>`).join('')}<tr class="tot"><td>Solde</td><td class="num ${tot>=0?'good':'bad'}">${tot>=0?'+':'−'}${f1(Math.abs(tot))} d/j</td></tr></table><p class="note">Moyenne glissante sur environ un mois. Les achats de marchandises comptent comme dépense, leur revente comme vente.</p>`;
 }
 function pMarche(){
   let s='';const gr=grossRate();
   s+=sec('Cours du jour',`<div class="tablewrap"><table class="mkt"><thead><tr><th>Marchandise</th><th>Cours</th><th></th><th>Stock</th><th style="text-align:right">Acheter · Vendre</th></tr></thead><tbody>${GK.map(k=>{
-    const g=GOODS[k],p=S.prices[k],r=p/g.base;const cls=r>1.15?'good':r<0.85?'bad':'';
-    return `<tr><td><b>${g.n}</b><span class="u">${g.u} · habituel ${g.base}</span></td><td class="${cls}"><b>${f1(p)}</b></td><td>${spark(S.hist[k])}</td><td>${f0(S.stock[k])}</td><td class="acts">${btn('+1','buy',k+':1',{sm:true,dis:S.money<buyPrice(k)||stockTotal()>cap()-1})}${btn('+10','buy',k+':10',{sm:true,dis:S.money<buyPrice(k)*10||stockTotal()>cap()-10})}${btn('−1','sell',k+':1',{sm:true,ghost:true,dis:S.stock[k]<1})}${btn('Tout','sell',k+':all',{sm:true,ghost:true,dis:S.stock[k]<1})}</td></tr>`;}).join('')}</tbody></table></div>
-    <p class="note">Tu achètes à 106 % du cours. Les grossistes te rachètent à ${Math.round(gr*100)} %. Un étal vend lui-même autour de ${Math.round(etalMarkup({sk:{negoce:H().sk.negoce}})*100)} %, en commençant par la marchandise la plus chère du moment.</p>`);
+    const g=GOODS[k],p=S.prices[k],r=p/g.base;const cls=r>1.15?'good':r<0.85?'bad':'';const sm=SEASON[k][month()];
+    return `<tr><td><b>${g.n}</b><span class="u">${g.u} · habituel ${g.base}${sm>=1.1?' · <span class="good">saison chère</span>':sm<=0.9?' · <span class="bad">saison creuse</span>':''}</span></td><td class="${cls}"><b>${f1(p)}</b></td><td>${spark(S.hist[k])}</td><td>${f0(S.stock[k])}<button class="keep${S.keep[k]?' on':''}" data-a="keep" data-v="${k}" title="Garder : l’étal et l’intendant ne le vendent pas">${S.keep[k]?'gardé':'garder'}</button></td><td class="acts">${btn('+1','buy',k+':1',{sm:true,dis:S.money<buyPrice(k)||stockTotal()>cap()-1})}${btn('+10','buy',k+':10',{sm:true,dis:S.money<buyPrice(k)*10||stockTotal()>cap()-10})}${btn('−1','sell',k+':1',{sm:true,ghost:true,dis:S.stock[k]<1})}${btn('Tout','sell',k+':all',{sm:true,ghost:true,dis:S.stock[k]<1})}</td></tr>`;}).join('')}</tbody></table></div>
+    <p class="note">En rouge : moins cher que d’habitude, bon moment pour acheter. En vert : cher, bon moment pour vendre. Tu achètes à 106 % du cours, les grossistes te rachètent à ${Math.round(gr*100)} %, un étal vend autour de ${Math.round(etalMarkup({sk:{negoce:H().sk.negoce}})*100)} %.</p>
+    <p class="note"><b>${seasonName()}</b> · ${GK.filter(k=>Math.abs(SEASON[k][month()]-1)>=0.1).map(k=>SEASON_NOTE[k]).join(' ')||'Les cours sont proches de leur niveau habituel.'}</p>`);
+  s+=sec('Commandes',S.orders.length?S.orders.map(o=>{const g=GOODS[o.g];const have=Math.floor(S.stock[o.g]);const ok=have>=o.q;const left=o.dl-S.day;
+    return row(`${esc(o.who)}`,`Veut <b>${o.q} ${g.u}${o.q>1?'s':''} de ${g.n.toLowerCase()}</b> · paie <b class="gold">${f0(o.pay)} d</b> (≈ ${f0(o.pay/o.q)} l’unité, cours ${f1(S.prices[o.g])}) · +${o.rep} réputation<br>Il te reste ${left} jours · en stock : ${have}/${o.q}`,btn('Livrer','deliver',o.id,{pri:ok,dis:!ok})+btn('×','refuse',o.id,{sm:true,ghost:true,title:'Refuser la commande'}));}).join(''):`<p class="note">${S.ms.etal?'Aucune commande pour l’instant. Les clients passent de temps en temps.':'Les clients passeront commande quand tu auras un étal.'}</p>`);
   const etals=S.buildings.filter(b=>b.t==='etal');const n=etals.length;
   s+=sec('Tes étals',(etals.length?etals.map((b,i)=>{const w=workers(b)[0];return row(`Étal n° ${i+1}`,w?`Vend environ ${f1(etalRate(w))} unité/jour à ${Math.round(etalMarkup(w)*100)} % du cours.`:'<span class="bad">Personne pour le tenir.</span>','',slotsHTML(b));}).join(''):'<p class="note">Un étal vend ton stock sans passer par les grossistes. Mets-y quelqu’un qui sait vendre : toi, au début.</p>')+
     (n<BLD.etal.max?row(n?'Ouvrir un étal de plus':'Ouvrir un étal','1 vendeur. Le Négoce du vendeur fait le prix et le débit.',btn(`${BLD.etal.cost(n)} d`,'build','etal',{pri:!n,dis:S.money<BLD.etal.cost(n)})):''));
@@ -1259,7 +1436,7 @@ function pFamille(){
   let s='';
   const fam=family().sort((a,b)=>(a.id===S.headId?-1:b.id===S.headId?1:a.born-b.born));
   s+=`<div class="phead"><h2>Maison ${esc(S.dynasty)}</h2><p>Génération ${S.gen} · ${fam.length} membre${fam.length>1?'s':''} · ${staff().length} employé${staff().length>1?'s':''}</p></div>`;
-  s+=sec('Famille',fam.map(p=>{const a=age(p);const pid=p.id;return `<div class="card${pid===S.headId?' head':''}"><div class="top"><span class="nm">${esc(p.name)}${pid===S.magistratId?' · Édile':''}</span><span class="muted">${roleName(p)} · ${Math.floor(a)} ans</span></div>
+  s+=sec('Famille',fam.map(p=>{const a=age(p);const pid=p.id;return `<div class="card${pid===S.headId?' head':''}"><div class="top">${avatar(p,'sm')}<span class="nm">${esc(p.name)}${pid===S.magistratId?' · Édile':''}</span><span class="muted">${roleName(p)} · ${Math.floor(a)} ans</span></div>
     <div class="hp${p.health<35?' low':''}" style="max-width:none"><i style="width:${Math.round(p.health)}%"></i></div>
     <div class="skills">${SKK.map(k=>`<div>${SK[k]} <b>${p.sk[k]}</b>${lvl(p.sk[k])}</div>`).join('')}</div>
     <div>${p.traits.map(t=>`<span class="chip t" title="${esc(TRAITS[t].d)}">${TRAITS[t].n}</span>`).join('')}</div>
@@ -1276,7 +1453,7 @@ function pAmbitions(){
     return pre+`<li class="${done?'done':m===firstOpen?'next':''}"><span class="k">${done?'✓':'○'}</span><div><div class="t">${m.n}</div>${!done&&m===firstOpen?`<div class="h">${m.h}</div>`:''}</div></li>`;}).join('')+'</ul>';
   s+=sec('Héritage',`<p class="note">Si la lignée s’éteint, tu recommences avec des points d’Héritage : environ <b class="gold">${heritagePoints()} points</b> si elle s’arrêtait aujourd’hui. Tu en possèdes déjà ${META.points}.</p>`+
     (UI.confirmEnd?row('Clore la lignée maintenant ?','La partie s’arrête et tu encaisses ton Héritage.',btn('Oui, clore','endRun','',{pri:true})+btn('Annuler','cancelEnd','',{ghost:true})):row('Clore la lignée','Pour recommencer avec tes points.',btn('Clore…','confirmEnd','',{ghost:true}))));
-  s+=sec('Raccourcis',`<p class="note">Espace : pause · 1, 2, 3 : vitesses ×1, ×7, ×30. Le temps s’arrête quand tu quittes la page.</p>`);
+  s+=sec('Aide',row('Les règles en bref','Le temps, le commerce, la famille, la politique.',btn('Comment jouer','help','',{sm:true}))+row('Tutoriel','Rejouer les conseils pas à pas.',btn('Relancer','tutoRestart','',{sm:true,ghost:true}))+`<p class="note">Espace : pause · 1, 2, 3 : vitesses ×1, ×7, ×30 · Échap : fermer une fenêtre. Le temps s’arrête quand tu quittes la page.</p>`);
   return s;
 }
 function pChronique(){
@@ -1296,7 +1473,8 @@ function renderAll(){
   const h=H();
   // barre
   $('#dynline').textContent=`Maison ${S.dynasty} · génération ${S.gen}`;
-  $('#date').textContent=dateStr(S.day);
+  $('#date').textContent=dateStr(S.day);$('#season').textContent=seasonName();
+  $('#rRepT').textContent=repTitle(S.rep);
   for(const v of [0,1,7,30]){const b=$('#sp'+v);b.classList.toggle('on',S.speed===v);if(v===30){b.disabled=!can30();b.title=can30()?'1 mois par seconde':'Nécessite un intendant (Maison)';}}
   const mEl=$('#rMoney');mEl.textContent=f0(S.money);mEl.className=S.money<0?'bad':'gold';
   const fl=$('#rFlow');fl.textContent=`${S.flow>=0?'+':'−'}${f1(Math.abs(S.flow))}/j`;fl.className=S.flow>=0?'good':'bad';
@@ -1312,15 +1490,25 @@ function renderAll(){
   $('#expShip').setAttribute('opacity',S.expeditions.length?'1':'0');
   // fiche
   if(h){const a=Math.floor(age(h));
-    const who=`<div class="medal">${esc(h.name[0])}</div><div style="min-width:0"><h2>${esc(h.name)} ${esc(S.dynasty)}${S.magistratId===h.id?' · Édile':''}</h2><div class="sub">${a} ans · ${esc(jobLabel(h))}${S.citizen?' · citoyen':''}</div><div class="hp${h.health<35?' low':''}" title="Santé ${Math.round(h.health)}"><i style="width:${Math.round(h.health)}%"></i></div></div>${btn('Activité','person',h.id,{sm:true})}`;
+    const nx=MS.find(m=>!S.ms[m.k]);
+    const who=`${avatar(h,'lg')}<div style="min-width:0"><h2>${esc(h.name)} ${esc(S.dynasty)}${S.magistratId===h.id?' · Édile':''}</h2><div class="sub">${a} ans · ${esc(jobLabel(h))}${S.citizen?' · citoyen':''}</div><div class="hp${h.health<35?' low':''}" title="Santé ${Math.round(h.health)}"><i style="width:${Math.round(h.health)}%"></i></div>${nx?`<div class="goal"><b>Objectif :</b> ${esc(nx.n)}</div>`:''}</div>${btn('Activité','person',h.id,{sm:true})}`;
     const wEl=$('#who');if(wEl.dataset.k!==who&&!hold){wEl.innerHTML=who;wEl.dataset.k=who;}}
   const tk=S.log.slice(0,3).map(l=>`<li><span class="d">${dateStr(l.d,true)}</span><span class="${l.c}">${esc(l.t)}</span></li>`).join('');
   const tEl=$('#ticker');if(tEl.dataset.k!==tk){tEl.innerHTML=tk;tEl.dataset.k=tk;}
   // onglets & panneau
   for(const t of ['lieu','famille','ambitions','chronique'])$('#t_'+t).classList.toggle('on',UI.tab===t);
+  // tutoriel
+  tutoCheck();
+  const ch=coachHTML();const cEl=$('#coach');if(cEl.dataset.k!==ch&&!hold){cEl.innerHTML=ch;cEl.dataset.k=ch;cEl.hidden=!ch;}
+  const stp=S.tuto>=0&&!S.demo&&!S.over?TUTO[S.tuto]:null;
   if(!hold){const html=panelHTML();if(html!==lastPanel){const pb=$('#pbody');const f=document.activeElement;const key=f&&pb.contains(f)&&f.dataset?f.dataset.a+'|'+f.dataset.v:null;pb.innerHTML=html;lastPanel=html;
     if(key){const el=[...pb.querySelectorAll('[data-a]')].find(e=>e.dataset.a+'|'+e.dataset.v===key);if(el)el.focus({preventScroll:true});}}}
+  const hlKey=stp?stp.hl:'';
+  if(hlKey!==UI.hlKey||dirtyHl){UI.hlKey=hlKey;dirtyHl=false;}
+  document.querySelectorAll('.hl').forEach(e=>{if(!hlKey||!e.matches(hlKey))e.classList.remove('hl');});
+  if(hlKey)document.querySelectorAll(hlKey).forEach(e=>e.classList.add('hl'));
 }
+let dirtyHl=false;
 
 /* ================= Boucle ================= */
 let last=performance.now(),acc=0;
@@ -1339,7 +1527,7 @@ function frame(now){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
   const a=b.dataset.a;if(!ACT[a])return;
-  if(!S||((S.demo||S.over)&&a!=='mc'&&a!=='shopbuy'))return;
+  if(!S||((S.demo||S.over)&&!['mc','shopbuy','help'].includes(a)))return;
   ACT[a](b.dataset.v);
   dirty=true;hold=false;renderAll();
   if(a!=='mc')save();
@@ -1362,7 +1550,7 @@ window.addEventListener('pagehide',save);
 
 /* ================= Démarrage ================= */
 function start(data){
-  if(data&&data.S&&data.S.v===1){S=data.S;if(data.UI)Object.assign(UI,data.UI);S.speed=0;UI.resume=S.prevSpeed||7;
+  if(data&&data.S&&data.S.v===1){S=migrate(data.S);if(data.UI)Object.assign(UI,data.UI);S.speed=0;UI.resume=S.prevSpeed||7;
     modal({kick:'Mise à jour',title:'Le jeu a été mis à jour',body:'<p>Ta partie continue là où tu l’avais laissée.</p>',choices:[{label:'Reprendre'}]});}
   else{
     const sv=loadSave();

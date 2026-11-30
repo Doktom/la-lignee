@@ -4,7 +4,9 @@ Un jeu de dynastie uchronique dans le navigateur. Tu commences enfant, seul, sur
 
 **Une seconde = un jour.** Le temps s'accélère (×7, ×30) ou se met en pause.
 
-> Prototype 1.0 : l'Antiquité, de la survie à la conquête de la cité.
+> Prototype 1.1 : l'Antiquité, de la survie à la conquête de la cité.
+
+**Jouer en ligne : https://doktom.github.io/la-lignee/**
 
 ## Jouer
 
@@ -26,7 +28,9 @@ Trois paliers :
 
 ### Mécaniques
 
-- **Économie** : 5 marchandises (blé, poteries, étoffes, huile, vin) dont les cours varient avec l'offre et la demande. Acheter fait monter les prix, vendre les fait baisser.
+- **Économie** : 5 marchandises (blé, poteries, étoffes, huile, vin) dont les cours varient avec l'offre, la demande et les **saisons** (moisson, vendanges, olivaison).
+- **Commandes** : des clients demandent une quantité avant une date et paient au-dessus du cours.
+- **Bilan** : revenus et dépenses moyens par jour, poste par poste.
 - **Construction** : étals, ateliers (poterie, tissage, huile, vin), entrepôts, logis (taudis, maison, domus).
 - **Automatisation** : l'intendant vend, achète et embauche selon tes règles, et débloque la vitesse ×30.
 - **Famille** : mariages selon ta réputation, enfants avec traits de caractère, éducation, maladies, succession, adoption.
@@ -34,6 +38,10 @@ Trois paliers :
 - **Expéditions** en mer : risquées, parfois très rentables.
 - **34 événements** absurdes à choix, chacun avec un effet réel sur la partie.
 - **Roguelite** : quand la lignée s'éteint, tu gagnes des points d'Héritage pour débloquer origines, reliques et savoirs.
+
+### Pour bien démarrer
+
+Un **tutoriel guidé** accompagne la première partie, et le bouton **?** rappelle les règles à tout moment. Le portrait du chef de famille évolue avec son âge.
 
 ### Raccourcis
 
