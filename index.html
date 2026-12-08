@@ -287,6 +287,93 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   .dlg-img{width:calc(100% + 36px);margin:-20px -18px 14px}
   .dlg h2{font-size:1.45rem}
 }
+
+/* ===== Habillage « jeu » ===== */
+.yearbar{display:block;height:4px;margin-top:4px;background:rgba(255,255,255,.14);border-radius:9px;overflow:hidden}
+.yearbar i{display:block;height:100%;background:var(--gold)}
+.mapwrap{position:relative}
+#alerts,#paused,#tip,#fx{line-height:1.3}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.float{position:absolute;transform:translate(-50%,0);font-weight:800;font-size:1.35rem;color:#c9f29b;text-shadow:0 2px 0 #1c110c,0 0 8px #1c110c;animation:rise 1.5s ease-out forwards;white-space:nowrap}
+.float.neg{color:#ffab98}
+@keyframes rise{from{opacity:0;margin-top:0}15%{opacity:1}to{opacity:0;margin-top:-70px}}
+.win{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:45;pointer-events:none;text-align:center;background:var(--hud);color:var(--hud-ink);border:3px solid var(--gold);border-radius:18px;padding:12px 30px;box-shadow:0 20px 60px -10px rgba(0,0,0,.7);animation:win 2.8s ease-out forwards}
+.win small{display:block;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.win b{display:block;font-family:var(--f-display);font-weight:400;font-size:1.6rem}
+@keyframes win{from{opacity:0;scale:.6}10%{opacity:1;scale:1.08}16%{scale:1}85%{opacity:1}to{opacity:0}}
+.coin{position:fixed;z-index:46;width:10px;height:10px;border-radius:50%;background:var(--gold);border:1px solid #7a5410;pointer-events:none;animation:burst 1s cubic-bezier(.2,.7,.5,1) forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(400deg);opacity:0}}
+.r.bump{animation:bump .45s ease-out}
+@keyframes bump{40%{transform:scale(1.12);border-color:var(--gold)}}
+#alerts{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:7px;z-index:3}
+.alert{display:flex;align-items:center;gap:9px;border:2px solid var(--gold);background:rgba(35,20,15,.93);color:#f6ecd9;border-radius:999px;padding:6px 8px 6px 14px;font-weight:800;font-size:.92rem;cursor:pointer;box-shadow:0 6px 16px -6px rgba(0,0,0,.7);animation:slidein .3s ease-out}
+.alert span{background:var(--gold);color:#2b1a16;border-radius:99px;padding:1px 10px;font-size:.78rem}
+.alert.urgent{border-color:#ff7a63}.alert.urgent span{background:#ff7a63}
+.alert.good{border-color:#a9d67a}.alert.good span{background:#a9d67a}
+.alert:hover{transform:translateX(-4px)}
+@keyframes slidein{from{opacity:0;transform:translateX(20px)}}
+#paused{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:3;border:2px solid #fff;background:var(--gold);color:#2b1a16;border-radius:999px;padding:9px 22px;font-weight:800;font-size:1rem;cursor:pointer;white-space:nowrap;animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 10px rgba(217,165,60,.25)}}
+#tip{position:absolute;z-index:4;pointer-events:none;width:230px;background:var(--surface);color:var(--ink);border:2px solid var(--gold);border-radius:12px;padding:9px 12px;font-size:.86rem;box-shadow:0 14px 30px -10px rgba(0,0,0,.7)}
+#tip b{display:flex;justify-content:space-between;font-family:var(--f-display);font-weight:400;font-size:1.1rem}
+kbd{font:800 .72rem var(--f-body);border:1px solid currentColor;border-bottom-width:3px;border-radius:5px;padding:0 6px;opacity:.75}
+.loc .pin,.loc .glyph{transition:transform .15s}
+.loc:hover .pin{transform:scale(1.15)}
+.loc:hover .glyph{stroke-width:2.4}
+.btn:not(:disabled){box-shadow:0 3px 0 rgba(0,0,0,.28);transition:transform .08s,box-shadow .08s,filter .12s}
+.btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.btn:not(:disabled):active{transform:translateY(3px);box-shadow:0 0 0 rgba(0,0,0,.28)}
+.sec .row{background:var(--surface-2);border-radius:12px;padding:10px 12px;border:1px solid transparent}
+.sec .row+.row{border-top:1px solid transparent;padding-top:10px}
+.sec .row:hover{border-color:var(--gold)}
+.sec .row .btn:not(.pri){background:var(--surface)}
+.sec{gap:8px}
+.choice .key{float:right;margin-left:8px}
+.choice:not(:disabled):hover{transform:translateY(-2px)}
+
+/* ===== PC : tout tient à l'écran ===== */
+@media (min-width:1100px) and (min-height:620px){
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column}
+  .bar{position:static;flex:none}
+  .bar-in,.app{max-width:none;width:100%}
+  .bar-in{flex-wrap:nowrap}
+  .speeds button{min-width:54px;height:38px;font-size:.95rem}
+  .date{font-size:1.15rem;min-width:9.5em}
+  .r{padding:7px 16px}.r b{font-size:1.35rem}
+  .app{flex:1;min-height:0;padding-block:12px}
+  .layout{height:100%;grid-template-columns:minmax(0,1fr) clamp(460px,32vw,560px);grid-template-rows:minmax(0,1fr);gap:12px;align-items:stretch}
+  .stage{position:static;display:grid;min-height:0;gap:12px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) clamp(172px,23vh,230px);grid-template-areas:"map map map" "who quest ticker"}
+  .mapwrap{grid-area:map;min-height:0;background:#2b1a16}
+  .mapwrap::before{content:"";position:absolute;inset:-20px;background:url(assets/thalyra.jpg) center/cover;filter:blur(14px) brightness(.55)}
+  .mapwrap svg{position:absolute;inset:0;width:100%;height:100%}
+  .who{grid-area:who;grid-template-columns:auto minmax(0,1fr);align-content:center;min-height:0;overflow:auto}
+  .who .btn{grid-column:1/-1}
+  .quest{grid-area:quest;min-height:0;overflow:auto}
+  .q-main p{font-size:.92rem}
+  .q-next{display:none}
+  .who{gap:10px;padding:10px 12px}
+  .who h2{font-size:1.1rem}
+  .who .avatar.lg{width:58px;height:58px}
+  .mkt .btn{box-shadow:none}
+  .mkt td.acts{width:96px;min-width:96px}
+  .mkt td.acts .btn{width:44px;padding:1px 0}
+  .pbody .sec{padding:12px 10px}
+  .q-top{padding-block:5px}.q-main{padding-block:8px;gap:5px}
+  .ticker{grid-area:ticker;display:block;min-height:0;overflow:auto;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:6px 14px}
+  .ticker li:first-child{border-top:0;font-weight:700}
+  .side{min-height:0}
+  .panel{display:flex;flex-direction:column;height:100%;min-height:0}
+  .pbody{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin}
+  .places{position:sticky;top:-12px;z-index:2;background:var(--surface);padding-block:8px;margin-top:-8px}
+  .dlg{max-width:620px}.dlg.wide{max-width:760px}
+  .dlg .choices.cards{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .choices.cards .choice{display:flex;flex-direction:column;gap:6px;min-height:104px}
+  .choices.cards .key{float:none;margin:auto 0 0;align-self:flex-start}
+  .toasts{left:auto;right:calc(clamp(460px,32vw,560px) + 40px);transform:none;bottom:calc(clamp(172px,23vh,230px) + 32px);width:340px}
+}
+@media (min-width:1100px) and (max-width:1599px){.mkt .spark{display:none}.mkt th:nth-child(3),.mkt td:nth-child(3){padding:0}}
+@media (max-width:1099px),(max-height:619px){#alerts,#paused,#tip{display:none!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -297,7 +384,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div class="bar-in">
     <div class="brand">La Lignée<small id="dynline">Maison —</small></div>
     <div class="clock">
-      <div class="date"><span id="date">—</span><span id="season" class="season"></span></div>
+      <div class="date"><span id="date">—</span><span id="season" class="season"></span><span class="yearbar" title="Avancée de l’année. Les élections ont lieu au mois VI."><i id="yearfill"></i></span></div>
       <div class="speeds" role="group" aria-label="Vitesse du temps">
         <button id="sp0" data-a="speed" data-v="0" title="Pause (espace)" aria-label="Pause">❚❚</button>
         <button id="sp1" data-a="speed" data-v="1" title="1 jour par seconde">×1</button>
@@ -334,6 +421,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
             <image id="tokImg" x="-26" y="-26" width="52" height="52" clip-path="url(#tokClip)" preserveAspectRatio="xMidYMin slice" visibility="hidden"/>
           </g>
         </svg>
+        <div id="fx" aria-hidden="true"></div>
+        <div id="alerts" aria-label="À faire"></div>
+        <button id="paused" data-a="resume" hidden>▶ En pause : clique ou appuie sur Espace</button>
+        <div id="tip" role="tooltip" hidden></div>
       </div>
       <div class="who" id="who"></div>
       <ul class="ticker" id="ticker" aria-live="polite"></ul>
@@ -606,8 +697,8 @@ function prodRate(p,g){
   if(p.kind==='family'&&age(p)<14)r*=0.5;
   return r;
 }
-function etalRate(w){return (0.6+0.15*w.sk.negoce)*(S.flags.philo?1.2:1);}
-function etalMarkup(w){return (1.2+0.025*w.sk.negoce+(S.guild?0.05:0))*mult();}
+function etalRate(w){return (0.3+0.15*w.sk.negoce)*(S.flags.philo?1.2:1);}
+function etalMarkup(w){return (1.45+0.025*w.sk.negoce+(S.guild?0.05:0))*mult();}
 function staffWage(p){return p.wage*(S.perks.compta&&p.job&&p.job.t==='int'&&p.pro?0.5:1);}
 function costParts(){
   const food=S.prices.ble/4;const r={Nourriture:0,Salaires:0,Entretien:HOUSES[S.house].up};
@@ -744,7 +835,7 @@ function simDay(){
   if(doy(S.day)===ELECT_DOY&&S.cand)resolveElection();
 
   // événements
-  if(S.day>=S.nextEvent){S.nextEvent=S.day+ri(50,100);fireEvent();}
+  if(S.day>=S.nextEvent){S.nextEvent=S.day+ri(150,270);fireEvent();}
   finishDay(m0);
 }
 function finishDay(m0){
@@ -1063,6 +1154,8 @@ function openSlot(bid){
 const ACT={
   speed(v){v=+v;if(v===30&&!can30())return;if(v===0){if(S.speed>0)S.prevSpeed=S.speed;}S.speed=v;},
   loc(v){UI.loc=v;UI.tab='lieu';},
+  alert(v){const [tab,loc]=v.split(':');UI.tab=tab;UI.loc=loc;},
+  resume(){ACT.speed(S.prevSpeed===30&&!can30()?7:(S.prevSpeed||7));},
   tab(v){UI.tab=v;},
   occ(k){setJob(H(),{t:'occ',k});},
   buy(v){const [k,q]=v.split(':');buyGood(k,+q);},
@@ -1134,7 +1227,8 @@ function showNext(){
   if(!m){modalOpen=false;cur=null;ov.hidden=true;dirty=true;return;}
   modalOpen=true;cur=m;ov.hidden=false;
   const d=$('#dlg');d.className='dlg'+(m.wide?' wide':'');
-  d.innerHTML=`${m.img?`<img class="dlg-img" src="${m.img}" alt="" onerror="this.remove()">`:''}${m.kick?`<div class="kick">${esc(m.kick)}</div>`:''}<h2 class="${m.hero?'hero':''}">${esc(m.title)}</h2>${m.body||''}<div class="choices">${(m.choices||[{label:'Fermer'}]).map((c,i)=>`<button class="choice${c.pri||c.on?' pri':''}" data-a="mc" data-v="${i}" ${c.dis?'disabled':''}><b>${esc(c.label)}${c.on?' · en cours':''}</b>${c.hint?`<small>${esc(c.hint)}</small>`:''}</button>`).join('')}</div>`;
+  const nc=(m.choices||[1]).length,cards=!m.hero&&nc>=2&&nc<=3;
+  d.innerHTML=`${m.img?`<img class="dlg-img" src="${m.img}" alt="" onerror="this.remove()">`:''}${m.kick?`<div class="kick">${esc(m.kick)}</div>`:''}<h2 class="${m.hero?'hero':''}">${esc(m.title)}</h2>${m.body||''}<div class="choices${cards?' cards':''}" style="--n:${nc}">${(m.choices||[{label:'Fermer'}]).map((c,i)=>`<button class="choice${c.pri||c.on?' pri':''}" data-a="mc" data-v="${i}" ${c.dis?'disabled':''}>${!m.hero&&i<9?`<kbd class="key">${i+1}</kbd>`:''}<b>${esc(c.label)}${c.on?' · en cours':''}</b>${c.hint?`<small>${esc(c.hint)}</small>`:''}</button>`).join('')}</div>`;
   d.scrollTop=0;
   const first=d.querySelector('.choice:not(:disabled)');if(first&&!m.noFocus)first.focus({preventScroll:true});
 }
@@ -1267,7 +1361,7 @@ function mainQuest(){const o=qOpen();return o.find(q=>q.id===UI.pin)||o[0]||null
 function checkQuests(){
   if(!S||S.demo||S.over)return;
   if(!S.qd){/* ancienne sauvegarde : on coche sans récompense */S.qd={};for(const q of QUESTS){const [c,t]=q.p();if(c>=t)S.qd[q.id]=true;}return;}
-  for(const q of qOpen()){const [c,t]=q.p();if(c>=t){S.qd[q.id]=true;if(q.r.d){S.money+=q.r.d;}if(q.r.r)addRep(q.r.r);log(`Objectif atteint : ${q.t} (${rewardText(q.r)}).`,'gold');if(UI.pin===q.id)UI.pin=null;if(UI.guide===q.id)UI.guide=null;dirty=true;}}
+  for(const q of qOpen()){const [c,t]=q.p();if(c>=t){S.qd[q.id]=true;if(q.r.d){S.money+=q.r.d;}if(q.r.r)addRep(q.r.r);log(`Objectif atteint : ${q.t} (${rewardText(q.r)}).`);celebrate(q.t,rewardText(q.r));if(UI.pin===q.id)UI.pin=null;if(UI.guide===q.id)UI.guide=null;dirty=true;}}
 }
 function questHTML(){
   if(!S)return '';
@@ -1305,13 +1399,79 @@ function openHelp(){
   <div class="help">
   <h4>Le temps</h4><p>Une seconde vaut un jour, une année dure 360 jours. Pause avec Espace, vitesses ×1, ×7 et ×30 avec 1, 2, 3. La vitesse ×30 demande un intendant. Le jeu se met en pause à chaque événement.</p>
   <h4>Gagner de l’argent</h4><p>Ton personnage a une activité (porter, vendre, apprendre…). Chaque jour il touche son salaire et la famille mange : le gain net s’affiche sous tes deniers. Clique sur un lieu de la carte pour voir ce qu’on y fait.</p>
-  <h4>Commerce</h4><p>Les cours bougent chaque jour et suivent les saisons (moisson, vendanges, olivaison). Acheter fait monter un cours, vendre le fait baisser. Les grossistes rachètent à environ 85 % du cours ; un <b>étal</b> tenu par quelqu’un vend autour de 120 %. Les <b>commandes</b> du marché paient encore mieux, si tu livres avant la date.</p>
+  <h4>Commerce</h4><p>Les cours bougent chaque jour et suivent les saisons (moisson, vendanges, olivaison). Acheter fait monter un cours, vendre le fait baisser. Les grossistes rachètent à environ 85 % du cours ; un <b>étal</b> tenu par quelqu’un vend autour de 145 %. Les <b>commandes</b> du marché paient encore mieux, si tu livres avant la date.</p>
   <h4>Produire et automatiser</h4><p>Un <b>atelier</b> fabrique une marchandise avec 3 ouvriers. L’Artisanat de l’ouvrier fixe la production, le Négoce du vendeur fixe le prix. L’<b>intendant</b> vend, achète et embauche à ta place selon tes règles.</p>
   <h4>Famille</h4><p>Marie-toi au temple dès 16 ans. Les enfants viennent avec le temps ; ils peuvent étudier, puis travailler sans salaire. À ta mort, un héritier reprend la maison. Sans héritier, la lignée s’éteint.</p>
   <h4>Réputation et politique</h4><p>La réputation ouvre les beaux mariages, la corporation, la citoyenneté et les élections. Elle se gagne par les offrandes, les banquets, les commandes et certains choix. Ton rival, Crassos le Gras, se renforce chaque année.</p>
   <h4>Victoire et Héritage</h4><p>Le prototype se gagne en devenant <b>édile</b> avec un héritier vivant. Quand une lignée s’éteint, tu gagnes des points d’Héritage pour débloquer des origines, des reliques et des savoirs.</p>
   </div>`,choices:[{label:'Fermer',pri:true}]});
 }
+
+/* ================= Habillage « jeu » ================= */
+const PKEY={maison:'D',marche:'M',ateliers:'A',port:'P',temple:'T',forum:'F'};
+const reduced=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Ce qui demande l'attention du joueur, du plus urgent au moins urgent. */
+function alerts(){
+  const out=[],add=(t,loc,verb,cls,tab)=>out.push({t,loc,verb,cls:cls||'',tab:tab||'lieu'});
+  const h=H();if(!h)return out;
+  const sick=family().find(p=>p.health<35);
+  if(sick)add(`${sick.name} est au plus mal`,'temple','Soigner','urgent');
+  if(S.money<0)add('Tu es à découvert','maison','Voir le bilan','urgent');
+  const ready=S.orders.find(o=>S.stock[o.g]>=o.q);
+  if(ready)add(`Commande prête : +${f0(ready.pay)} d`,'marche','Livrer','good');
+  const etals=S.buildings.filter(b=>b.t==='etal');
+  if(etals.some(b=>!workers(b).length))add('Étal sans vendeur','marche','Affecter');
+  else if(etals.length&&stockTotal()<1)add('Étal vide','marche','Acheter','urgent');
+  if(S.buildings.some(b=>b.t==='atelier'&&!workers(b).length))add('Atelier à l’arrêt','ateliers','Affecter');
+  if(stockTotal()>cap()-1)add('Réserves pleines','marche','Vendre');
+  const idle=family().find(p=>p.id!==S.headId&&!p.job&&age(p)>=8);
+  if(idle)add(`${idle.name} ne fait rien`,'maison','Occuper','','famille');
+  if(!SP()&&age(h)>=16&&S.house>=0&&S.cands.some(c=>canMarry(c).ok))add('Un mariage est possible','temple','Voir','good');
+  if(!S.cand&&canDeclare().ok)add('Tu peux briguer l’édilité','forum','Se présenter','good');
+  return out.slice(0,4);
+}
+let fxMoney=null,fxAt=0,fxRep=null,fxGame=null;
+function bump(el){const r=el&&el.closest('.r');if(!r)return;r.classList.remove('bump');void r.offsetWidth;r.classList.add('bump');}
+function floatGain(d){
+  const box=$('#fx'),tok=$('#token');if(!box||!tok||reduced())return;
+  const b=box.getBoundingClientRect(),t=tok.getBoundingClientRect();if(!b.width)return;
+  const el=document.createElement('div');el.className='float'+(d<0?' neg':'');el.textContent=`${d>0?'+':'−'}${f0(Math.abs(d))} d`;
+  el.style.left=(t.left+t.width/2-b.left+rnd(-18,18))+'px';el.style.top=(t.top-b.top-6)+'px';
+  box.appendChild(el);setTimeout(()=>el.remove(),1500);
+}
+function celebrate(title,reward){
+  if(!S||S.demo)return;
+  const el=document.createElement('div');el.className='win';el.innerHTML=`<small>Objectif atteint</small><b>${esc(title)}</b><span class="gold">${esc(reward)}</span>`;
+  document.querySelectorAll('.win').forEach(e=>e.remove());document.body.appendChild(el);setTimeout(()=>el.remove(),2800);
+  if(reduced())return;
+  for(let i=0;i<26;i++){const c=document.createElement('i');c.className='coin';c.style.left='50%';c.style.top='24%';c.style.setProperty('--dx',rnd(-260,260)+'px');c.style.setProperty('--dy',rnd(-150,230)+'px');document.body.appendChild(c);setTimeout(()=>c.remove(),1000);}
+}
+function renderFx(){
+  $('#yearfill').style.width=(doy(S.day)/DPY*100)+'%';
+  $('#paused').hidden=!(S.speed===0&&!modalOpen&&!S.demo&&!S.over);
+  const list=S.demo||S.over?[]:alerts();
+  const html=list.map(a=>`<button class="alert ${a.cls}" data-a="alert" data-v="${a.tab}:${a.loc}">${esc(a.t)}<span>${a.verb}</span></button>`).join('');
+  const el=$('#alerts');if(el.dataset.k!==html){el.innerHTML=html;el.dataset.k=html;}
+  if(fxGame!==S){fxGame=S;fxMoney=S.money;fxRep=S.rep;return;}
+  const now=performance.now(),d=S.money-fxMoney;
+  if(now-fxAt>900&&Math.abs(d)>=1){floatGain(d);if(d>=5)bump($('#rMoney'));fxMoney=S.money;fxAt=now;}
+  if(S.rep-fxRep>=1){bump($('#rRep'));fxRep=S.rep;}else if(S.rep<fxRep)fxRep=S.rep;
+}
+function placeInfo(k){
+  const n=S.buildings.filter(b=>BLD[b.t].place===k).length;
+  const bits={marche:S.orders.length?`${S.orders.length} commande(s) en attente`:'',port:S.expeditions.length?`${S.expeditions.length} navire(s) en mer`:'',ateliers:n?`${n} atelier(s)`:'',maison:`Stock ${f0(stockTotal())} / ${cap()}`,forum:S.citizen?'Tu es citoyen':'',temple:SP()?`Marié à ${SP().name}`:''};
+  return bits[k]||'';
+}
+function showTip(g){
+  const k=g.dataset.v,tip=$('#tip'),w=tip.parentNode.getBoundingClientRect(),r=g.querySelector('.pin').getBoundingClientRect();
+  const info=S?placeInfo(k):'';
+  tip.innerHTML=`<b>${PLACES[k].n}<kbd>${PKEY[k]}</kbd></b>${PLACES[k].d}${info?`<br><span class="gold"><b style="display:inline;font:800 .86rem var(--f-body)">${esc(info)}</b></span>`:''}`;
+  tip.hidden=false;
+  const x=clamp(r.left+r.width/2-w.left-115,8,w.width-238);
+  const above=r.top-w.top-tip.offsetHeight-10;
+  tip.style.left=x+'px';tip.style.top=(above>8?above:r.bottom-w.top+44)+'px';
+}
+document.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.closest('.loc');if(g)showTip(g);else{const t=$('#tip');if(t)t.hidden=true;}});
 
 /* ================= Rendu ================= */
 const UI={tab:'lieu',loc:'maison',resume:0,confirmEnd:false};
@@ -1461,7 +1621,7 @@ function pAmbitions(){
     return `<li class="${done?'done':can?'next':''}"><span class="k">${done?'✓':''}</span><div><div class="t">${q.t}</div><div class="h">${done?'Accompli':rewardText(q.r)+(can?'':' · pas encore possible')}</div></div>${can&&q!==mainQuest()?btn('Suivre','follow',q.id,{sm:true}):'<span></span>'}</li>`;}).join('')+'</ul>');
   s+=sec('Héritage',`<p class="note">Si la lignée s’éteint, tu recommences avec des points d’Héritage : environ <b class="gold">${heritagePoints()} points</b> si elle s’arrêtait aujourd’hui. Tu en possèdes déjà ${META.points}.</p>`+
     (UI.confirmEnd?row('Clore la lignée maintenant ?','La partie s’arrête et tu encaisses ton Héritage.',btn('Oui, clore','endRun','',{pri:true})+btn('Annuler','cancelEnd','',{ghost:true})):row('Clore la lignée','Pour recommencer avec tes points.',btn('Clore…','confirmEnd','',{ghost:true}))));
-  s+=sec('Aide',row('Les règles en bref','Le temps, le commerce, la famille, la politique.',btn('Comment jouer','help','',{sm:true}))+`<p class="note">Espace : pause · 1, 2, 3 : vitesses ×1, ×7, ×30 · Échap : fermer une fenêtre.</p>`);
+  s+=sec('Aide',row('Les règles en bref','Le temps, le commerce, la famille, la politique.',btn('Comment jouer','help','',{sm:true}))+`<p class="note">Espace : pause · 1, 2, 3 : vitesses ×1, ×7, ×30 · D, M, A, P, T, F : aller à un lieu · 1 à 9 : répondre à une fenêtre · Échap : fermer.</p>`);
   return s;
 }
 function pChronique(){
@@ -1505,11 +1665,12 @@ function renderAll(){
     const wEl=$('#who');if(wEl.dataset.k!==who&&!hold){wEl.innerHTML=who;wEl.dataset.k=who;}}
   const tk=S.log.slice(0,3).map(l=>`<li><span class="d">${dateStr(l.d,true)}</span><span class="${l.c}">${esc(l.t)}</span></li>`).join('');
   const tEl=$('#ticker');if(tEl.dataset.k!==tk){tEl.innerHTML=tk;tEl.dataset.k=tk;}
+  renderFx();
   // onglets & panneau
   for(const t of ['lieu','famille','ambitions','chronique'])$('#t_'+t).classList.toggle('on',UI.tab===t);
   // objectif
   const qh=questHTML();const qEl=$('#quest');if(qEl.dataset.k!==qh&&!hold){qEl.innerHTML=qh;qEl.dataset.k=qh;}
-  if(!hold){const html=panelHTML();if(html!==lastPanel){const pb=$('#pbody');const f=document.activeElement;const key=f&&pb.contains(f)&&f.dataset?f.dataset.a+'|'+f.dataset.v:null;pb.innerHTML=html;lastPanel=html;
+  if(!hold){const html=panelHTML();if(html!==lastPanel){const pb=$('#pbody');const view=UI.tab+':'+(UI.tab==='lieu'?UI.loc:'');if(pb.dataset.view!==view){pb.scrollTop=0;pb.dataset.view=view;}const f=document.activeElement;const key=f&&pb.contains(f)&&f.dataset?f.dataset.a+'|'+f.dataset.v:null;pb.innerHTML=html;lastPanel=html;
     if(key){const el=[...pb.querySelectorAll('[data-a]')].find(e=>e.dataset.a+'|'+e.dataset.v===key);if(el)el.focus({preventScroll:true});}}}
   // surbrillance : automatique pour les premiers pas, sinon après « Aller »
   const early=mq&&QUESTS.indexOf(mq)<5;
@@ -1545,10 +1706,13 @@ document.addEventListener('keydown',e=>{
   const t=e.target;
   if(t&&t.classList&&t.classList.contains('loc')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();t.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}
   if(modalOpen&&e.key==='Escape'&&cur&&cur.close){cur=null;showNext();return;}
-  if(modalOpen||!S||S.demo||S.over)return;
+  const num=/^(?:Digit|Numpad)([1-9])$/.exec(e.code||'');
+  if(modalOpen&&num&&cur&&!cur.hero&&!e.repeat&&!e.ctrlKey&&!e.altKey&&!e.metaKey){const b=document.querySelectorAll('#dlg .choice')[+num[1]-1];if(b&&!b.disabled){e.preventDefault();b.click();}return;}
+  if(modalOpen||!S||S.demo||S.over||e.ctrlKey||e.altKey||e.metaKey)return;
   if(t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='BUTTON'&&e.key===' '))return;
   if(e.key===' '){e.preventDefault();ACT.speed(S.speed>0?0:(S.prevSpeed||7));dirty=true;}
-  else if(e.key==='1'){ACT.speed(1);dirty=true;}else if(e.key==='2'){ACT.speed(7);dirty=true;}else if(e.key==='3'){ACT.speed(30);dirty=true;}
+  else if(num&&+num[1]<=3){ACT.speed([1,7,30][+num[1]-1]);dirty=true;}
+  else{const k=Object.keys(PKEY).find(k=>PKEY[k].toLowerCase()===String(e.key).toLowerCase());if(k){ACT.loc(k);dirty=true;}}
 });
 for(const id of ['#pbody','#quest','#who'])$(id).addEventListener('pointerdown',()=>{hold=true;});
 window.addEventListener('pointerup',()=>{setTimeout(()=>{hold=false;},80);});
